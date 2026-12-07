@@ -9,7 +9,7 @@ const contentPath = 'src/content/home/home.json';
 const originalBytes = fs.readFileSync(contentPath);
 const original = JSON.parse(originalBytes);
 const results = [], errors = [];
-let child, page, phase = 'starting';
+let child, page, phase = 'starting', uploadedAsset;
 const browser = await chromium.launch({ headless: true });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function begin(name) { phase = name; console.log(`ACCEPTANCE: ${name}`); }
@@ -100,7 +100,17 @@ try {
   fs.writeFileSync('evidence/media.txt', mediaText);
   await page.screenshot({ path: 'evidence/media.png', fullPage: true });
   assert.ok(/media|媒体/i.test(mediaText) && /upload|files|folder|assets|上传/i.test(mediaText), 'Media library did not render');
-  results.push({ test: 'local media library navigation and listing (no upload)', status: 'passed' });
+  const name = 'tina-ci-' + (process.env.GITHUB_RUN_ID ?? process.pid) + '.png';
+  const target = 'static/assets/' + name;
+  assert.ok(!fs.existsSync(target), 'Local test asset already exists');
+  uploadedAsset = target;
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload', exact: true }).click();
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFyoAAAAASUVORK5CYII=', 'base64');
+  await (await chooser).setFiles({ name, mimeType: 'image/png', buffer: png });
+  await waitUntil(() => fs.existsSync(target), 'Uploaded asset did not reach the isolated filesystem');
+  assert.deepEqual(fs.readFileSync(target), png, 'Uploaded asset bytes differ');
+  results.push({ test: 'local media listing and upload to the isolated filesystem', status: 'passed' });
   assert.deepEqual(errors, [], 'Unexpected page errors');
 } catch (error) {
   if (page) {
@@ -111,6 +121,7 @@ try {
 } finally {
   await browser.close();
   await stop();
+  if (uploadedAsset) fs.rmSync(uploadedAsset, { force: true });
   fs.writeFileSync(contentPath, originalBytes);
   fs.writeFileSync('evidence/browser-results.json', JSON.stringify({ results, errors, cloudAuthenticationTested: false, productionWrites: false }, null, 2));
 }

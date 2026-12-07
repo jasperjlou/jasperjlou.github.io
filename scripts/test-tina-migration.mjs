@@ -104,10 +104,8 @@ try {
   const target = 'static/assets/' + name;
   assert.ok(!fs.existsSync(target), 'Local test asset already exists');
   uploadedAsset = target;
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Upload', exact: true }).click();
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFyoAAAAASUVORK5CYII=', 'base64');
-  await (await chooser).setFiles({ name, mimeType: 'image/png', buffer: png });
+  await page.locator('input[type=file]').setInputFiles({ name, mimeType: 'image/png', buffer: png });
   await waitUntil(() => fs.existsSync(target), 'Uploaded asset did not reach the isolated filesystem');
   assert.deepEqual(fs.readFileSync(target), png, 'Uploaded asset bytes differ');
   results.push({ test: 'local media listing and upload to the isolated filesystem', status: 'passed' });

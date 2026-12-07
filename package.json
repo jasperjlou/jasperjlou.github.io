@@ -15,24 +15,25 @@
     "preview": "node ./dist/server/entry.mjs",
     "check": "astro check",
     "validate": "npm run build && npm run check",
-    "security:vendor": "node scripts/verify-security-vendors.cjs"
+    "security:vendor": "node scripts/verify-security-vendors.cjs",
+    "postinstall": "node scripts/patch-tina-zod.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.1",
+    "@astrojs/node": "^11.1.15",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@tinacms/astro": "0.7.1",
-    "astro": "^7.2.0"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@tinacms/cli": "4.0.2",
+    "@tinacms/cli": "4.0.5",
+    "braces": "file:vendor/braces",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "tinacms": "3.14.4",
-    "typescript": "^6.0.3",
-    "braces": "file:vendor/braces",
-    "sprintf-js": "file:vendor/sprintf-js"
+    "sprintf-js": "file:vendor/sprintf-js",
+    "tinacms": "3.15.2",
+    "typescript": "^6.0.3"
   },
   "overrides": {
     "braces": "$braces",
@@ -40,12 +41,15 @@
     "postcss-selector-parser": "7.1.6",
     "@graphql-tools/utils": "12.1.0",
     "katex": "0.18.2",
-    "react-router": "7.18.4",
-    "react-router-dom": "7.18.4",
+    "react-router": "7.18.7",
+    "react-router-dom": "7.18.7",
     "@graphql-tools/graphql-file-loader": "8.1.24",
     "@graphql-tools/load": "8.1.21",
     "@graphql-tools/import": "7.2.4",
     "@graphql-tools/schema": "10.1.5",
-    "@graphql-tools/merge": "9.2.8"
+    "@graphql-tools/merge": "9.2.8",
+    "zod": "4.6.7",
+    "altair-static": "8.5.13",
+    "altair-express-middleware": "8.5.13"
   }
 }

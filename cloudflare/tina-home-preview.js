@@ -73,8 +73,8 @@ export default {
     }
 
     try {
-      // This subrequest uses only the public Pages artifact URL.
-      const source = await fetch(`${SITE}/tina-preview/home.json`, { redirect: 'error' });
+      // Reject redirects through the status check, including on older Workers compatibility dates.
+      const source = await fetch(`${SITE}/tina-preview/home.json`, { redirect: 'manual' });
       if (!source.ok) return reject(503, 'Preview templates unavailable');
       const { version, form, templates, factTemplate } = await source.json();
       if (version !== 1 || !form?.data?.home || !form.id || !templates) return reject(503, 'Preview templates unavailable');

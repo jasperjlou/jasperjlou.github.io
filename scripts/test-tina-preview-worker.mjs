@@ -14,8 +14,9 @@ const request = (body = '{}', headers = {}) => new Request(site + path, {
 });
 
 test('primes the published Tina form and renders draft changes from the Pages artifact', async (t) => {
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, `${site}/tina-preview/home.json`);
+    assert.equal(options.redirect, 'manual');
     return new Response(asset);
   });
   const prime = await worker.fetch(request('{}', { 'x-tina-prime': '1' }));
@@ -42,6 +43,12 @@ test('primes the published Tina form and renders draft changes from the Pages ar
   assert.match(rendered, /Added label[\s\S]*Added value/);
   assert.doesNotMatch(rendered, /<em>Unsaved|data-tina-form|class="featured-project"|__TINA_/);
   assert.equal(globalThis.fetch.mock.callCount(), 2);
+});
+
+test('does not follow redirects from the public Pages artifact', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.redirect('https://example.com/'));
+  assert.equal((await worker.fetch(request('{}', { 'x-tina-prime': '1' }))).status, 503);
+  assert.equal(globalThis.fetch.mock.callCount(), 1);
 });
 
 test('refuses other origins, request formats and oversized drafts before reading Pages', async () => {

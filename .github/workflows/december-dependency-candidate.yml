@@ -21,6 +21,7 @@ jobs:
           mkdir -p evidence
           npm audit --json > evidence/audit-before.json || test -s evidence/audit-before.json
           npm pkg set 'dependencies.astro=^7.4.14' 'dependencies.@astrojs/node=^11.1.15' 'devDependencies.@tinacms/cli=4.0.5' 'devDependencies.tinacms=3.15.2'
+          npm pkg set 'overrides.react-router=7.18.7' 'overrides.react-router-dom=7.18.7' 'overrides.zod=4.6.7' 'overrides.altair-static=8.5.13' 'overrides.altair-express-middleware=8.5.13'
           npm install --package-lock-only --ignore-scripts --no-audit
           npm audit fix --package-lock-only --ignore-scripts --json > evidence/audit-fix.json || test -s evidence/audit-fix.json
           git diff -- package.json package-lock.json > evidence/requirements.patch

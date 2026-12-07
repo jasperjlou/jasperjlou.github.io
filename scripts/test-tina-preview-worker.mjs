@@ -41,7 +41,7 @@ test('primes the published Tina form and renders draft changes from the Pages ar
   assert.ok(rendered.includes(`${form.id}---home.sections.1.titleFirst`));
   assert.ok(rendered.includes(`${form.id}---home.sections.1.facts.1.value`));
   assert.match(rendered, /Added label[\s\S]*Added value/);
-  assert.doesNotMatch(rendered, /<em>Unsaved|data-tina-form|class="featured-project"|__TINA_/);
+  assert.doesNotMatch(rendered, /<em>Unsaved|data-reveal|data-tina-form|class="featured-project"|__TINA_/);
   assert.equal(globalThis.fetch.mock.callCount(), 2);
 });
 

@@ -30,7 +30,9 @@ async function readOverlay(request) {
 }
 
 function renderSection(template, data, section, facts = '', fact = 0) {
-  return template.replace(/__TINA_(section|fact|facts|value:(\w+))__/g, (_, slot, field) => {
+  // Tina swaps the fragment after the homepage's reveal observer has run.
+  const visibleTemplate = template.replace(/\sdata-reveal(?:="[^"]*")?(?=[\s>])/g, '');
+  return visibleTemplate.replace(/__TINA_(section|fact|facts|value:(\w+))__/g, (_, slot, field) => {
     if (slot === 'section') return String(section);
     if (slot === 'facts') return facts;
     if (slot === 'fact') return String(fact);

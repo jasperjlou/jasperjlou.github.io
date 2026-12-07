@@ -464,13 +464,13 @@ def api_chat():
 
 ### MVP Demo（静态截图）
 
-![Orbit UI 主页](/images/mvp-orbit-home.png)
+**Orbit UI 主页**（原截图未随文章存档）
 *行星轨道式主页：5 个功能模块围绕中心球体*
 
-![聊天界面](/images/mvp-chat-interface.png)
+**聊天界面**（原截图未随文章存档）
 *AI 聊天：基于培养方案 PDF 的课程咨询*
 
-![规划功能](/images/mvp-plan-generator.png)
+**规划功能**（原截图未随文章存档）
 *学业规划：根据专业 + 压力等级生成推荐路径*
 
 ---
@@ -514,6 +514,6 @@ def api_chat():
 
 ---
 
-*本文记录 MVP 阶段（2025年11月20日）的设计与验证结果。完整的技术深度分析见 [v2 Case Study](./holistic-assistant-case-study.md)。*
+*本文记录 MVP 阶段（2025年11月20日）的设计与验证结果。完整的技术深度分析见 [v2 Case Study](/2025/12/24/holistic-assistant-case-study/)。*
 
 *Contact: [125090445@link.cuhk.edu.cn](mailto:125090445@link.cuhk.edu.cn)*

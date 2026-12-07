@@ -11,7 +11,7 @@ export const prerender = true;
 export const GET: APIRoute = async () => {
   const form = await getHome();
   const home = form.data.home;
-  const sections = homeCollection.fields.find((field) => field.name === 'sections');
+  const sections = homeCollection.fields?.find((field) => field.name === 'sections');
   if (!home || !form.query || sections?.type !== 'object' || !sections.templates) {
     throw new Error('Home preview requires the public Home query and section templates');
   }

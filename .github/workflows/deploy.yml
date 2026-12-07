@@ -63,6 +63,9 @@ jobs:
       - name: Validate content and types
         run: npm run check
 
+      - name: Test the Home preview Worker with the Pages artifact
+        run: node --test scripts/test-tina-preview-worker.mjs
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 

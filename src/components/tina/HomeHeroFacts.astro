@@ -1,0 +1,15 @@
+---
+import { tinaField } from '@tinacms/astro/tina-field';
+
+interface Props {
+  facts?: ({ label?: string | null; value?: string | null } | null)[] | null;
+}
+const { facts } = Astro.props;
+---
+
+{facts?.map((fact) => fact && (
+  <div class="hero-index" data-tina-field={tinaField(fact)}>
+    <span data-tina-field={tinaField(fact, 'label')}>{fact.label}</span>
+    <small data-tina-field={tinaField(fact, 'value')}>{fact.value}</small>
+  </div>
+))}

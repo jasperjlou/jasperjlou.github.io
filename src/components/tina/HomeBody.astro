@@ -1,12 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import { tinaField } from '@tinacms/astro/tina-field';
+import HomeHeroFacts from '@/components/tina/HomeHeroFacts.astro';
 import ProjectVisual from '@/components/ProjectVisual.astro';
 import PostCard from '@/components/PostCard.astro';
 import type { CmsHome } from '@/lib/tina/data';
 
-interface Props { data?: CmsHome | null; }
-const { data } = Astro.props;
+interface Props { data?: CmsHome | null; previewFactsSlot?: string; }
+const { data, previewFactsSlot } = Astro.props;
 const sections = data?.sections ?? [];
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const project = projects.find((project) => project.id === 'holistic-assistant');
@@ -42,12 +43,7 @@ const sectionKind = (section: any) => {
         </div>
         <aside class="home-hero__aside" data-reveal>
           <p data-tina-field={tinaField(section, 'aside')}>{section.aside}</p>
-          {section.facts?.map((fact: any) => (
-            <div class="hero-index" data-tina-field={tinaField(fact)}>
-              <span data-tina-field={tinaField(fact, 'label')}>{fact.label}</span>
-              <small data-tina-field={tinaField(fact, 'value')}>{fact.value}</small>
-            </div>
-          ))}
+          {previewFactsSlot ?? <HomeHeroFacts facts={section.facts} />}
         </aside>
       </div>
     </section>

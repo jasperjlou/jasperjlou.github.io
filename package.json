@@ -20,17 +20,17 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.3",
-    "@tinacms/astro": "0.7.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@tinacms/astro": "0.8.0",
     "astro": "^7.4.14"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@tinacms/cli": "4.0.5",
     "braces": "file:vendor/braces",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sprintf-js": "file:vendor/sprintf-js",
     "tinacms": "3.15.2",
     "typescript": "^6.0.3"

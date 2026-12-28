@@ -119,7 +119,7 @@ def main() -> None:
         package.setdefault('devDependencies',{})[name]='file:vendor/'+name
         package.setdefault('overrides',{})[name]='$'+name
     package.setdefault('scripts',{})['security:vendor']='node scripts/verify-security-vendors.cjs'
-    package.setdefault('overrides',{})['postcss-selector-parser']='7.1.6'
+    package.setdefault('overrides',{})['postcss-selector-parser']='7.2.1'
     if 'sprintf-js' in names:
         package['overrides'].update({'@graphql-tools/utils':'12.1.0','katex':'0.18.2','react-router':'7.18.4','react-router-dom':'7.18.4'})
     (ROOT/'package.json').write_text(json.dumps(package,indent=2)+'\n')

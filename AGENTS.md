@@ -2,9 +2,8 @@
 
 ## Environment
 
-- Work from WSL Ubuntu at `/mnt/a/my-tech-blog`.
-- Load nvm from `/home/lrjerry/.nvm/nvm.sh` and use the default LTS Node.
-- Do not use the Windows Node/npm installation for dependency or build work.
+- Use Node.js 24+ and npm in the repository root. On macOS run `npm ci` and `npm run dev` for the editor.
+- On Windows use the WSL checkout and its Linux Node installation.
 
 ## Project
 
@@ -24,7 +23,7 @@
 ## Safety
 
 - Never commit secrets, tokens, cookies, private credentials, `.env`, `node_modules/`, `dist/`, or `.astro/`.
-- Preserve existing public post URLs and `public/CNAME`.
+- Preserve existing public post URLs and `static/CNAME`.
 - Keep the previous `main` deployment branch available until the GitHub Actions cutover is accepted and verified.
 - Do not rewrite Git history or delete a deployment branch without explicit approval.
 

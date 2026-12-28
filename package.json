@@ -38,7 +38,7 @@
   "overrides": {
     "braces": "$braces",
     "sprintf-js": "$sprintf-js",
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": "7.2.1",
     "@graphql-tools/utils": "12.1.0",
     "katex": "0.18.2",
     "react-router": "7.18.7",
@@ -50,6 +50,10 @@
     "@graphql-tools/merge": "9.2.8",
     "zod": "4.6.7",
     "altair-static": "8.5.13",
-    "altair-express-middleware": "8.5.13"
+    "altair-express-middleware": "8.5.13",
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }

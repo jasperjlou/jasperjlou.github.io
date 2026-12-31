@@ -3,22 +3,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/data/site';
 ---
 
-<BaseLayout title="About" description="About Jasper Jiarui Lou: computer science, machine learning, optimization, and agent systems.">
-  <section class="page-hero">
-    <div class="shell page-hero__grid">
-      <div data-reveal><p class="eyebrow">About</p><h1>Understand the theory.<br />Build the system.</h1></div>
-      <aside class="page-hero__aside" data-reveal><p>CS student at CUHK-Shenzhen · Interested in machine learning, optimization, probability, and agent systems.</p></aside>
-    </div>
-  </section>
-  <section class="about-page">
-    <div class="shell about-grid">
-      <div data-reveal><h2>Jasper Jiarui Lou<br />娄家瑞</h2></div>
-      <div class="about-copy" data-reveal>
-        <p>I study Computer Science at The Chinese University of Hong Kong, Shenzhen. My current research direction centers on machine learning, with optimization, probability, and mathematical foundations as tools for understanding models and algorithms more deeply.</p>
-        <p>I also build systems that make research questions concrete. CUHKSZ MicroWorld is a 3D campus-based agent environment for navigation, time-aware planning, transport decisions, replanning, and reproducible evaluation. Holistic Assistant is a long-running academic planning system that turns curriculum documents, SIS course data, and structured rules into editable plans and grounded guidance.</p>
-        <p>Other engineering work includes read-only market intelligence and cross-device AI-state infrastructure. Across these projects, I care about explicit evidence, reproducibility, failure modes, and keeping model-generated output separate from deterministic system state.</p>
-        <p>For research, projects, or collaboration, email me at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Public code and repositories are available on <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
-      </div>
-    </div>
-  </section>
+<BaseLayout title="About" description="Jasper Jiarui Lou, a computer science undergraduate at CUHK-Shenzhen interested in machine learning, optimization and probability.">
+  <article class="shell reading about">
+    <h1>Jasper Jiarui Lou <span lang="zh-CN">娄家瑞</span></h1>
+    <p>I’m a computer science undergraduate at The Chinese University of Hong Kong, Shenzhen. I’m interested in machine learning, particularly the role of optimization and probability in how models learn.</p>
+    <p>I started <a href="/projects/holistic-assistant/">Holistic Assistant</a> to make sense of my university’s degree requirements. What began as a way to ask questions about PDFs turned into a course planner. I’ve kept <a href="/notes/">my development notes</a> in Chinese, including the early experiments that didn’t work out.</p>
+    <p>In <a href="/projects/cuhksz-microworld/">CUHKSZ MicroWorld</a>, I use a 3D model of the campus to study how agents navigate. A task can involve walking to a bus stop, choosing a route and changing plans when time runs short.</p>
+    <h2>Contact</h2>
+    <p>You can reach me at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or find my public work on <a href={SITE.github}>GitHub</a>.</p>
+  </article>
 </BaseLayout>

@@ -16,12 +16,12 @@ const posts = (await getCollection('posts', ({ data }) =>
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title={`Category: ${category}`} description={`JasperLou notes in the ${category} category.`}>
-  <section class="page-hero"><div class="shell page-hero__grid">
-    <div><p class="eyebrow">Category archive</p><h1>{category}</h1></div>
-    <aside class="page-hero__aside"><p>{posts.length} post(s)</p><a class="text-link" href="/notes/">Back to all notes</a></aside>
-  </div></section>
-  <section class="taxonomy-page"><div class="shell post-list">
-    {posts.map((post, index) => <PostCard post={post} index={index} />)}
-  </div></section>
+<BaseLayout title={category} description={`Notes by Jasper Jiarui Lou on ${category}.`}>
+  <section class="shell index-page notes-page">
+    <header class="index-heading">
+      <h1>{category}</h1>
+      <a href="/notes/">All notes</a>
+    </header>
+    {posts.map(post => <PostCard post={post} />)}
+  </section>
 </BaseLayout>

@@ -2,17 +2,11 @@
 import { SITE } from '@/data/site';
 ---
 
-<footer class="site-footer">
-  <div class="shell site-footer__grid">
-    <div>
-      <p class="eyebrow">Keep building, keep writing</p>
-      <h2>Document the thinking,<br />not just the result.</h2>
-    </div>
-    <div class="site-footer__links">
-      <a href={`mailto:${SITE.email}`}>Email</a>
-      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="/rss.xml">RSS</a>
-    </div>
-    <p class="site-footer__meta">© {new Date().getFullYear()} {SITE.author}<br />Built with Astro · Hosted on GitHub Pages</p>
-  </div>
+<footer class="site-footer shell">
+  <small>© {new Date().getFullYear()} {SITE.author}</small>
+  <nav aria-label="Contact and feeds">
+    <a href={`mailto:${SITE.email}`}>Email</a>
+    <a href={SITE.github}>GitHub</a>
+    <a href="/rss.xml">RSS</a>
+  </nav>
 </footer>

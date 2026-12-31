@@ -30,7 +30,7 @@ const projects = defineCollection({
     category: z.enum(['agent-world', 'holistic-assistant', 'ai-tools']).default('holistic-assistant'),
     repositoryVisibility: z.enum(['public', 'private']).default('private'),
     visual: z.enum(['campus', 'pipeline']).default('campus'),
-    technicalTitle: z.string().default('How the system is put together.'),
+    technicalTitle: z.string().default('Implementation'),
     engineering: z.array(z.object({ title: z.string(), detail: z.string() })).default([]),
     pipeline: z.array(z.object({ title: z.string(), detail: z.string() })).default([]),
     evidence: z.array(z.object({ label: z.string(), url: z.url() })).default([]),

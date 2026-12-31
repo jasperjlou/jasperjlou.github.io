@@ -13,4 +13,4 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: python3 scripts/check-production-pages.py
+      - run: python3 scripts/check-production-pages.py --preview

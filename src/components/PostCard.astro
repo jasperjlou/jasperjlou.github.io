@@ -4,22 +4,17 @@ import { formatDate, postPath } from '@/data/site';
 
 interface Props {
   post: CollectionEntry<'posts'>;
-  index?: number;
   compact?: boolean;
+  heading?: 'h2' | 'h3';
 }
 
-const { post, index = 0, compact = false } = Astro.props;
+const { post, compact = false, heading: Heading = 'h2' } = Astro.props;
 ---
 
-<article class:list={['post-card', { 'post-card--compact': compact }]}>
-  <div class="post-card__meta">
-    <span>{String(index + 1).padStart(2, '0')}</span>
-    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-    {post.data.stage && <em>{post.data.stage}</em>}
+<article class:list={['note', { 'note-compact': compact }]} lang="zh-CN">
+  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+  <div>
+    <Heading><a href={postPath(post)}>{post.data.title}</a></Heading>
+    {!compact && <p>{post.data.description}</p>}
   </div>
-  <div class="post-card__body">
-    <h3><a href={postPath(post)}>{post.data.title}</a></h3>
-    <p>{post.data.description}</p>
-  </div>
-  <a class="post-card__arrow" href={postPath(post)} aria-label={`Read: ${post.data.title}`}>↗</a>
 </article>

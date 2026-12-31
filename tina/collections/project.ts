@@ -9,10 +9,10 @@ export const projectCollection: Collection = {
   fields: [
     { name: 'title', label: 'Project title', type: 'string', isTitle: true, required: true },
     { name: 'englishTitle', label: 'Subtitle / English title', type: 'string', required: true },
-    { name: 'category', label: 'Category', type: 'string', options: [{ value: 'agent-world', label: 'Agent Worlds' }, { value: 'holistic-assistant', label: 'Holistic Assistant' }, { value: 'ai-tools', label: 'AI + Tools' }], required: true },
+    { name: 'category', label: 'Category', type: 'string', options: [{ value: 'agent-world', label: 'Agent environments' }, { value: 'holistic-assistant', label: 'Academic planning' }, { value: 'ai-tools', label: 'Software tools' }], required: true },
     { name: 'repositoryVisibility', label: 'Repository visibility', type: 'string', options: ['public', 'private'], required: true },
     { name: 'visual', label: 'Project visual', type: 'string', options: [{ value: 'campus', label: 'Campus / product image' }, { value: 'pipeline', label: 'Technical pipeline' }], required: true },
-    { name: 'technicalTitle', label: 'Implementation heading', type: 'string', required: true },
+    { name: 'technicalTitle', label: 'Implementation heading (optional)', type: 'string' },
     { name: 'order', label: 'Project order', type: 'number' },
     { name: 'status', label: 'Current status', type: 'string', required: true },
     { name: 'statusDetail', label: 'Status detail', type: 'string', required: true, ui: { component: 'textarea' } },

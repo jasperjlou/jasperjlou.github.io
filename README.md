@@ -81,6 +81,8 @@ The repository's default branch is `source`. Source content and site code are ma
 
 GitHub Pages publishes the site, Tina editor, and `/tina-preview/home.json`. Astro generates that artifact from the public Home query and the same components used on the homepage. A Cloudflare Workers Free route at `jasperjlou.me/tina-island/home` reads it and renders each draft in memory. The response uses `Cache-Control: no-store`.
 
+The daily Pages check runs `python3 scripts/check-production-pages.py --preview`. It opens the published home form, renders a temporary edit and checks that the public homepage stays unchanged. It requires no Tina credentials. The Pages release check omits `--preview` so an independent Worker outage cannot roll back a healthy static site.
+
 The Worker source is [cloudflare/tina-home-preview.js](cloudflare/tina-home-preview.js). Deploy changes to that file to the `jasper-tina-home-preview` Worker in the Cloudflare dashboard. Keep its route exact and leave `workers.dev` and preview URLs disabled. Normal Home content and layout changes use the existing Pages workflow. To roll back the Worker, restore its previous version or remove that single route to disable live preview.
 
 ## Identity

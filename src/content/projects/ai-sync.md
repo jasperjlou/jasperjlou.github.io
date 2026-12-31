@@ -8,7 +8,7 @@ order: 4
 status: Private infrastructure · Cloud-first · Active
 statusDetail: The repository separates client-owned state, client-neutral shared contracts, private recovery material, and narrow GitHub Actions jobs. Restore is preview-first and the repository remains private because it contains personal working state.
 description: A private cross-device system for versioning selected AI rules, skills, curated memory, plugin manifests, localization terminology, and scheduled workflows without relying on a resident watcher.
-summary: I wanted a new machine to inherit more than source code. AI development also depends on rules, skills, curated memory, terminology, and connector manifests. This project makes the portable subset explicit, versioned, auditable, and conflict-aware.
+summary: I use this to carry project instructions, terminology and scheduled tasks between computers. I can review what will change before restoring a setup.
 githubUrl: https://github.com/jasperjlou/ai-sync-and-scheduled-tasks
 launched: "2026 · ongoing"
 lastVerified: 2026-09-29

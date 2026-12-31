@@ -1,10 +1,14 @@
 """Verify Pages content, canonical redirects and public and origin certificates."""
+import argparse
 import concurrent.futures
 import datetime as dt
+import html
+import json
 import re
 import socket
 import ssl
-from urllib.parse import urljoin, urlsplit
+import uuid
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -38,14 +42,17 @@ def check_public_content():
     normal = html.decode()
     if f'<link rel="canonical" href="{ROOT}/"' not in normal:
         raise RuntimeError(f"{final}: canonical URL missing")
-    for path in ("/projects/holistic-assistant/", "/2026/02/26/holistic-assistant-setback/"):
+    for path in ("/projects/", "/notes/", "/projects/holistic-assistant/", "/2026/02/26/holistic-assistant-setback/"):
         final, page = fetch(ROOT + path)
-        if b"<title>" not in page or "404" in urlsplit(final).path:
-            raise RuntimeError(f"{path}: expected an Astro content page")
+        if final != ROOT + path or b"<h1" not in page or f'<link rel="canonical" href="{final}"'.encode() not in page:
+            raise RuntimeError(f"{path}: expected the original content and canonical URL")
     for path, expected in (("/rss.xml", "rss"), ("/sitemap-index.xml", "sitemapindex")):
         _, body = fetch(ROOT + path)
-        if ElementTree.fromstring(body).tag.split("}")[-1] != expected:
+        feed = ElementTree.fromstring(body)
+        if feed.tag.split("}")[-1] != expected:
             raise RuntimeError(f"{path}: unexpected XML root")
+        if expected == "rss" and feed.find("channel/item/link") is None:
+            raise RuntimeError("RSS contains no article links")
     _, robots = fetch(ROOT + "/robots.txt")
     if b"User-agent:" not in robots:
         raise RuntimeError("robots.txt is missing its user agent directive")
@@ -59,7 +66,37 @@ def check_public_content():
     print("Canonical redirects, project, post, feeds, robots and Tina Cloud bundle verified.", flush=True)
 
 
+def check_home_preview():
+    """Use the read-only rendering Worker. Never log in to Tina or save a draft."""
+    def render(payload, prime=False):
+        url = ROOT + "/tina-island/home"
+        headers = {"Origin": ROOT, "Content-Type": "application/x-tina-preview+json",
+                   "User-Agent": "Mozilla/5.0 PagesMaintenance"}
+        if prime:
+            headers["X-Tina-Prime"] = "1"
+        request = Request(url, data=json.dumps(payload).encode(), headers=headers)
+        with urlopen(request, timeout=16) as response:
+            if response.geturl() != url or "no-store" not in response.headers.get("Cache-Control", "").lower():
+                raise RuntimeError("Tina preview redirected or allowed caching")
+            return response.read().decode()
+
+    initial = render({}, prime=True)
+    match = re.search(r'data-tina-form="([^"]+)"', initial)
+    if not match or "data-tina-primary" not in initial:
+        raise RuntimeError("Tina preview did not provide an editable home form")
+    form_id = json.loads(html.unescape(match[1]))["id"]
+    marker = "preview-" + uuid.uuid4().hex
+    draft = {"sections": [{"_template": "hero", "titleFirst": marker}]}
+    rendered = render({form_id: {"home": draft}})
+    if marker not in rendered or marker.encode() in fetch(ROOT + "/")[1]:
+        raise RuntimeError("Tina preview failed to isolate or render an unsaved change")
+    print("Tina home form and isolated, unsaved live preview verified.", flush=True)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preview", action="store_true", help="Also test the independently hosted preview Worker")
+    args = parser.parse_args()
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         checks = [
             pool.submit(check_certificate, SITE, SITE),
@@ -67,6 +104,8 @@ if __name__ == "__main__":
             pool.submit(check_certificate, ORIGIN, f"www.{SITE}"),
             pool.submit(check_public_content),
         ]
+        if args.preview:
+            checks.append(pool.submit(check_home_preview))
         failures = [str(task.exception()) for task in checks if task.exception() is not None]
     if failures:
         raise SystemExit("\n".join(failures))

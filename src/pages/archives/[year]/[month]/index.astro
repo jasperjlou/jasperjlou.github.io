@@ -21,11 +21,11 @@ const posts = (await getCollection('posts', ({ data }) =>
 ---
 
 <BaseLayout title={`${year}.${month} 归档`} description={`${year} 年 ${month} 月发布的文章。`}>
-  <section class="page-hero"><div class="shell page-hero__grid">
-    <div><p class="eyebrow">Monthly archive</p><h1>{year}.{month}</h1></div>
-    <aside class="page-hero__aside"><p>{posts.length} 篇文章</p><a class="text-link" href="/archives/">查看全部归档</a></aside>
-  </div></section>
-  <section class="taxonomy-page"><div class="shell post-list">
-    {posts.map((post, index) => <PostCard post={post} index={index} />)}
-  </div></section>
+  <section class="shell index-page notes-page">
+    <header class="index-heading">
+      <h1>{year}.{month}</h1>
+      <a href="/archives/">查看全部归档</a>
+    </header>
+    {posts.map(post => <PostCard post={post} />)}
+  </section>
 </BaseLayout>

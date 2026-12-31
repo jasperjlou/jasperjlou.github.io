@@ -9,7 +9,7 @@ const sha256 = (source) => createHash('sha256').update(source).digest('hex');
 const changes = [
   {
     file: '@tinacms/schema-tools/dist/index.js',
-    sourceSha: '981327d3aab0e69c40b8cac892cc09995e7f109131ebacc2092414481214d538',
+    sourceSha: '6cd31fc5e3ce28342e76ef41278bc90548dfed96fdc8986fe9cd68b4deebe210',
     replacements: [
       [
         'z.function().args(z.any()).returns(z.string()).optional()',
@@ -23,7 +23,7 @@ const changes = [
   },
   {
     file: 'tinacms/dist/index.js',
-    sourceSha: 'bbc676226ae28f15d45edc82608d8364d492d4fab3991aacfa29132811c3806a',
+    sourceSha: '341284383c4128c09a4d696e5e0ead36b402c29538514f79b9e4ab75bcc5d1f4',
     replacements: [['return e.errors[0].message;', 'return e.issues[0].message;']],
   },
 ];

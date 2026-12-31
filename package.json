@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "tinacms dev -c \"astro dev\"",
+    "dev": "tinacms dev -c \"astro dev --ignore-lock\"",
     "dev:site": "astro dev",
     "start": "npm run dev",
     "build": "tinacms build --local --skip-cloud-checks -c \"astro build\"",
@@ -22,17 +22,17 @@
     "@astrojs/node": "^11.1.15",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
-    "@tinacms/astro": "0.7.1",
+    "@tinacms/astro": "0.8.1",
     "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@tinacms/cli": "4.0.5",
+    "@tinacms/cli": "4.0.7",
     "braces": "file:vendor/braces",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "sprintf-js": "file:vendor/sprintf-js",
-    "tinacms": "3.15.2",
+    "tinacms": "3.15.4",
     "typescript": "^6.0.3"
   },
   "overrides": {

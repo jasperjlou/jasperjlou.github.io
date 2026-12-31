@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { checkPublicPages } from './test-public-pages.mjs';
 
 // All content changes happen in a disposable checkout, never in Tina Cloud.
 const { chromium } = await import(pathToFileURL(`${process.env.RUNNER_TEMP}/tina-browser/node_modules/playwright/index.mjs`).href);
@@ -10,7 +11,7 @@ const originalBytes = fs.readFileSync(contentPath);
 const original = JSON.parse(originalBytes);
 const results = [], errors = [];
 let child, page, phase = 'starting', uploadedAsset;
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function begin(name) { phase = name; console.log(`ACCEPTANCE: ${name}`); }
 async function waitUntil(check, message, attempts = 60) {
@@ -20,7 +21,12 @@ async function waitUntil(check, message, attempts = 60) {
 async function start(args, log, env = {}) {
   const fd = fs.openSync(log, 'w');
   child = spawn('npm', args, { detached: true, env: { ...process.env, ...env }, stdio: ['ignore', fd, fd] });
-  await waitUntil(async () => { try { return (await fetch('http://localhost:4321/')).ok; } catch { return false; } }, 'Server unavailable', 180);
+  fs.closeSync(fd);
+  await waitUntil(async () => {
+    if (child.exitCode !== null || child.signalCode) throw new Error(`Server exited early. See ${log}`);
+    try { return (await fetch('http://localhost:4321/', { signal: AbortSignal.timeout(3000) })).ok; }
+    catch { return false; }
+  }, 'Server unavailable', 180);
 }
 async function stop() {
   if (child) { try { process.kill(-child.pid, 'SIGTERM'); } catch {} child = undefined; await wait(1500); }
@@ -46,6 +52,9 @@ try {
     results.push({ test: `built homepage, full scroll and canonical at ${width}px`, status: 'passed' });
     await publicPage.close();
   }
+  begin('public pages without JavaScript');
+  const coverage = await checkPublicPages(browser, 'http://localhost:4321');
+  results.push({ test: 'narrow screen, metadata and internal links', status: 'passed', ...coverage });
   await stop();
   begin('editor entry');
   await start(['run', 'dev'], 'evidence/dev.log');

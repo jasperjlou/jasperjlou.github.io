@@ -7,8 +7,8 @@ visual: pipeline
 order: 1
 status: Public source · V1.0 Phase E · Active
 statusDetail: 当前版本已经包含神仙湖空间切片、连续连接段、第一岔路、世界时间、校园活动、接驳车原型、结构化 Agent 接口、轨迹日志与独立任务验证。支路与部分空间关系仍包含推断或占位，不声称是测绘级数字孪生。
-description: 一个以港中深校园为背景的 3D Agent 环境，把语义导航、时间约束、交通选择、错误路线恢复、轨迹记录与任务验证放进同一个可运行世界。
-summary: 这个项目不是只做一个“港中深 GTA”。我更关心的是：当 Agent 被放进一个持续存在的 3D 校园世界，它能不能读懂地点与时间，在步行、等车、岔路和支线任务之间做决策，并留下可复现实验轨迹。
+description: A 3D model of our campus for testing how agents choose routes, catch shuttle buses and recover from wrong turns. Each trip leaves a trace you can replay.
+summary: "At a fork near the lake on campus, should an agent keep walking or wait for a shuttle? I built this environment to compare its choices as the time left to reach class changes."
 githubUrl: https://github.com/jasperjlou/CUHKSZ-MicroWorld
 launched: "2026 · ongoing"
 lastVerified: 2026-09-29

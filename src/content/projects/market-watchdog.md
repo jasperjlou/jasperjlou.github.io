@@ -1,63 +1,63 @@
 ---
 title: Market Watchdog
-englishTitle: Read-only Market Intelligence System
+englishTitle: Following U.S. stock prices, filings and news
 category: ai-tools
 repositoryVisibility: public
 visual: pipeline
 order: 3
-status: Public source · Read-only by design · Active
-statusDetail: The public repository includes market-data routing, feature extraction, evidence grading, stateful alerting, optional AI coordination, runtime-isolation policy, read-only portfolio snapshot support, and regression tests. Broker writes remain outside the application path.
-description: A read-only market intelligence system for U.S. equities that combines market data, filings/news evidence, deterministic risk gates, optional bounded AI review, and stateful deduplication.
-summary: >-
-  I built Market Watchdog to answer a practical problem: price moves, filings, and news arrive from different sources, while repeated coverage can create noisy alerts. The system keeps source/time metadata, grades evidence, tracks event state, and only escalates events that pass explicit rules.
+status: Public source · Read-only
+technicalTitle: When is a story worth a second look?
+statusDetail: I keep a record of each event, its sources and when I last saw it. The program checks for changes before sending another alert. An optional language model can help review the material and prepare a report.
+description: A read-only tool I wrote to group stock prices, filings and news by event and cut down on repeated alerts.
+summary: A company makes one announcement and several outlets pick it up. I wanted to know what the later stories actually added, so I grouped the reporting, filings and price data by event.
 githubUrl: https://github.com/jasperjlou/market-watchdog
-launched: "2026.09 · ongoing"
+launched: "September 2026"
 lastVerified: 2026-09-29
 metrics: []
 pipeline:
-  - title: Read-only market inputs
-    detail: Moomoo OpenD · yfinance fallback · optional IBKR snapshot path · filings/news
-  - title: Normalization and features
-    detail: Source timestamps · returns · moving averages · RSI · ATR · volume anomalies
-  - title: Evidence and risk gates
-    detail: L0–L4 grading · source quality · deterministic fusion · authorization policy
-  - title: Optional AI review
-    detail: Bounded coordinator/workers · schema checks · cannot bypass safety rules
-  - title: Stateful alerting
-    detail: Event fingerprints · cooldowns · deduplication · daily/weekly outputs
+  - title: Collect the data
+    detail: Read prices, company filings and news.
+  - title: Calculate indicators
+    detail: Record sources and times, then calculate returns, moving averages and changes in volatility and volume.
+  - title: Check the sources
+    detail: Assign one of five levels, L0 through L4, based on the available evidence.
+  - title: Review
+    detail: A model can review selected events. The program checks what comes back.
+  - title: Look for changes
+    detail: Compare the latest material with previous records and remove repeats from the daily and weekly reports.
 features:
   - index: "01"
-    title: Provider-aware market data
-    description: The checked-in policy currently prioritizes Moomoo OpenD and uses yfinance as a labelled fallback. An IBKR read-only provider path exists but is disabled by default in the current market-data configuration.
+    title: Data sources
+    description: I used Moomoo OpenD first and marked prices from yfinance when I needed a fallback. The optional IBKR connection is read-only and off by default.
   - index: "02"
-    title: Evidence before explanation
-    description: Returns, trend features, volatility, and volume anomalies are combined with independent evidence such as filings and news instead of treating a price move as its own causal explanation.
+    title: Looking for an explanation
+    description: When a price or trading volume changes, I look for filings and news from the same period. A price chart alone can’t tell me what happened.
   - index: "03"
-    title: Stateful deduplication
-    description: Alerts retain event identity, severity, direction, evidence state, and cooldown history. Re-alerting is reserved for material changes instead of repeated copies of the same story.
+    title: Repeat stories
+    description: I record what moved, in which direction, the level of the alert, the supporting material and the time of the previous alert. The next story has to add something new.
   - index: "04"
-    title: Optional AI orchestration
-    description: AI workers can review qualified events or help prepare reports, but their output remains subject to the same schemas, evidence gates, and authorization policy as deterministic components.
+    title: Model review
+    description: A model can summarize a set of sources after the initial checks. The program checks its response too.
   - index: "05"
-    title: Runtime isolation
-    description: Market scanning, AI workers, messaging integrations, and optional sidecars are independently gated so one unavailable integration does not collapse the core scanner.
+    title: Separate services
+    description: The program can still collect data if the model or messaging service goes offline.
   - index: "06"
-    title: Read-only safety boundary
-    description: Broker-write operations are outside the shipped application flow. Current policy disables actual broker writes and keeps account/position access read-only.
+    title: Read-only access
+    description: The account and position interfaces only read data. The tool cannot place orders.
 engineering:
-  - title: Keep price data labelled by source and age
-    detail: Quote paths preserve provider and collection time. Fallback data is not silently presented as equivalent to the primary source, and stale/fresh data classes remain distinguishable.
-  - title: Let deterministic code own permissions
-    detail: Symbol resolution, feature calculation, alert grading, deduplication, and capability checks are code/config responsibilities. AI output is advisory and cannot grant itself broker or messaging permissions.
-  - title: Separate event state from message text
-    detail: A warning is not just a generated sentence. The system stores what event it represents, what evidence supports it, whether it has already been surfaced, and what changed since the last notification.
-  - title: Make optional integrations fail independently
-    detail: The repository includes coordinator, communication, portfolio-snapshot, and integration-registry layers, but unavailable optional services should not stop the deterministic market-data and evidence pipeline.
+  - title: Timestamps
+    detail: I keep the provider and collection time with each quote so I can spot an old snapshot.
+  - title: Permissions
+    detail: Code and configuration control what the program can do. The model cannot grant itself permissions.
+  - title: Event history
+    detail: I store the source material and alert history separately from the text of a notification.
+  - title: Optional services
+    detail: Portfolio snapshots and messaging each have separate settings. I can collect and compare data without either.
 principles:
-  - This is an analysis and alerting project, not an execution system or investment recommendation service.
-  - AI output does not override evidence requirements or authorization checks.
-  - Public source excludes personal financial data, production credentials, and private communication state.
-  - Optional IBKR support is read-only and off by default in the current checked-in provider configuration.
+  - I built this tool for reading and alerts. It cannot trade or give investment advice.
+  - Model output goes through the same permission and evidence checks.
+  - I left my personal financial data, credentials and private messages out of the public code.
+  - The optional IBKR connection is read-only and off by default.
 stack:
   - Python
   - Moomoo OpenD
@@ -76,6 +76,6 @@ evidence:
     url: https://github.com/jasperjlou/market-watchdog/actions/workflows/tests.yml
 ---
 
-Market Watchdog grew from a personal need to follow market changes without turning every price move or repeated headline into another notification. I separated the problem into data collection, feature computation, evidence quality, event state, optional model review, and delivery policy.
+When I followed U.S. stocks, I kept seeing the same announcement under several headlines. After a few alerts, I had to open each story just to work out whether anything had changed.
 
-The latest repository is larger than the original signal scanner: it now includes explicit runtime-isolation rules, AI orchestration, communication gates, read-only portfolio snapshot tooling, integration metadata, and recurring report generation. The safety boundary remains the same — analysis can become more capable without quietly turning the project into a trading executor.
+I wrote Market Watchdog to put the announcement, the coverage and the price history together. Each item keeps its source and timestamp, so a new report can be compared with what I’ve already seen.

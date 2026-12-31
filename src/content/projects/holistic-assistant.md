@@ -11,7 +11,6 @@ statusDetail: The planner reads course and programme indexes built before deploy
 description: A course planner for CUHK-Shenzhen. Students can look up a course, check prerequisites and revise a semester plan against their programme requirements.
 summary: I started with a PDF reader and added an editable plan so I could see what moving a course would change in later semesters.
 liveUrl: https://holisticassistant.com/
-githubUrl: https://github.com/jasperjlou/holistic-assistant
 launched: "October 2025"
 lastVerified: 2026-12-31
 heroImage: /assets/campus/academic-courtyard.webp

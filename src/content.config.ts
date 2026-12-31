@@ -68,4 +68,25 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { posts, projects };
+// The originals own dates, routes, external links and media. Translations supply prose.
+const postsEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './source/_posts-en' }),
+  schema: z.object({ title: z.string(), description: z.string(), stage: z.string().optional() }),
+});
+
+const detail = z.object({ title: z.string(), detail: z.string() });
+const projectsZh = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects-zh' }),
+  schema: z.object({
+    title: z.string(), subtitle: z.string(), status: z.string(), launched: z.string(),
+    summary: z.string(), description: z.string(), statusDetail: z.string(), technicalTitle: z.string(),
+    heroAlt: z.string().optional(),
+    screenshots: z.array(z.object({ alt: z.string(), caption: z.string() })).default([]),
+    features: z.array(z.object({ title: z.string(), description: z.string() })).default([]),
+    metrics: z.array(z.object({ label: z.string(), note: z.string().optional() })).default([]),
+    pipeline: z.array(detail).default([]), engineering: z.array(detail).default([]),
+    principles: z.array(z.string()).default([]), evidence: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { posts, projects, postsEn, projectsZh };

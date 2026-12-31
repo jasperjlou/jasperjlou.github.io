@@ -1,0 +1,52 @@
+{
+  "seoTitle": "娄家瑞 · Jiarui (Jasper) Lou",
+  "seoDescription": "我是娄家瑞，香港中文大学（深圳）计算机科学与技术专业本科生。我对机器学习和人机交互感兴趣，主要关注智能体的学习、推理和评估。",
+  "sections": [
+    {
+      "_template": "hero",
+      "eyebrow": "机器学习与人机交互",
+      "titleFirst": "Jiarui (Jasper)",
+      "titleAccent": "Lou",
+      "titleLast": "娄家瑞",
+      "lead": "我是娄家瑞，也可以叫我 Jasper。我在香港中文大学（深圳）读计算机科学与技术，目前跟着王本友老师做本科科研。",
+      "aside": "我主要关注智能体（Agent）的学习、推理和评估。举个例子，Agent 走错了路，我提醒它左转，它就到了终点。下次换张地图，怎么判断它从这句提醒里学到了什么？",
+      "facts": [
+        {
+          "label": "强化学习与人类反馈",
+          "value": "我用 C++ 实现了 Watkins’ Q(λ)。有时候我想奖励 Agent 刚才那个拐弯，等我按下键，它已经往前走了几步。用上资格迹，刚才那个拐弯也能分到奖励。",
+          "topic": "feedback"
+        },
+        {
+          "label": "智能体推理与评估",
+          "value": "我做过两种寻路测试。一种让 Agent 读取地图数据，另一种只让它看屏幕，用和玩家一样的按键。走到一半发现路不通，它会怎么改道？",
+          "topic": "agents"
+        },
+        {
+          "label": "三维感知与空间指代",
+          "value": "我拿学校图书馆的两组点云测了 Point Transformer V3。第一组里，椅子上的点有 86.8% 被认了出来。换到另一个视角，只剩 2.3%。",
+          "topic": "perception"
+        },
+        {
+          "label": "检索增强生成（RAG）",
+          "value": "一门课推迟一学期，后面哪些课也得跟着挪？我让大模型根据培养方案解释要求，再用程序核对先修关系。2026 年 5 月，我拿 34 个专业的 75 版修读计划做了测试。",
+          "topic": "retrieval"
+        }
+      ]
+    },
+    {
+      "_template": "featuredProject",
+      "eyebrow": "全部项目",
+      "titleFirst": "最近在",
+      "titleLast": "做什么",
+      "intro": "2026 年 12 月，我用大约 4,400 万个激光雷达采样点重建了学校图书馆的五层楼。数据处理和模型推理都要用到学校的集群，我用 Python 写了几个脚本，通过 Slurm 提交作业，跑完再把结果拿回 Mac 上核对。"
+    },
+    {
+      "_template": "latestNotes",
+      "eyebrow": "RSS",
+      "titleFirst": "最近的",
+      "titleLast": "文章",
+      "intro": "最早写这个博客，是想把全人助手从零开始的过程记下来。后来写着写着，我自己也开始怀疑这个项目还值不值得做。",
+      "linkLabel": "全部文章"
+    }
+  ]
+}

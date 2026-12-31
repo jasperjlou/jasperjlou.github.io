@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { toTaxonomySlug } from '@/data/site';
+
+import { isChinese, locales, localizedPath, topicName } from '@/lib/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.flatMap((tag) => locales().map(({ params }) => ({ params: { ...params, tag: toTaxonomySlug(tag) }, props: { tag } })));
+}
+
+const { tag } = Astro.props;
+const zh = isChinese(Astro.url.pathname);
+const heading = topicName(tag, zh);
+const posts = (await getCollection('posts', ({ data }) => !data.draft && data.tags.includes(tag)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title={heading} description={zh ? `关于${heading}的文章。` : `Notes by Jiarui Lou on ${heading}.`}>
+  <section class="shell index-page notes-page">
+    <header class="index-heading">
+      <h1>{heading}</h1>
+      <a href={localizedPath('/notes/', zh)}>{zh ? '全部文章' : 'All notes'}</a>
+    </header>
+    {posts.map(post => <PostCard post={post} />)}
+  </section>
+</BaseLayout>

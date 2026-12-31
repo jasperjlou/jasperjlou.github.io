@@ -26,6 +26,8 @@ test('primes the published Tina form and renders draft changes from the Pages ar
   assert.match(initial, /data-tina-form="\{&quot;data&quot;:/);
   assert.match(initial, /data-tina-primary/);
   assert.match(initial, /class="display-title"/);
+  assert.match(initial, /class="[^"]*\bhome-work\b[^"]*"/);
+  assert.ok(initial.includes('href="/research/#'));
   assert.match(initial, /class="featured-project"/);
   assert.ok(initial.includes('href="/projects/shutterbound/"'));
   assert.match(initial, /class="latest-notes"/);
@@ -33,7 +35,7 @@ test('primes the published Tina form and renders draft changes from the Pages ar
 
   const changes = { [form.id]: { home: { sections: [
     { _template: 'latestNotes', titleFirst: 'Reordered notes' },
-    { __typename: 'HomeSectionsHero', titleFirst: '<em>Unsaved</em>', facts: [{ label: 'Added label' }, { value: 'Added value' }] },
+    { __typename: 'HomeSectionsHero', titleFirst: '<em>Unsaved</em>', facts: [{ label: 'Added label', topic: 'agents' }, { value: 'Added value' }] },
   ] } } };
   const preview = await worker.fetch(request(JSON.stringify(changes)));
   assert.equal(preview.status, 200);
@@ -42,6 +44,7 @@ test('primes the published Tina form and renders draft changes from the Pages ar
   assert.ok(rendered.includes(`${form.id}---home.sections.1.titleFirst`));
   assert.ok(rendered.includes(`${form.id}---home.sections.1.facts.1.value`));
   assert.match(rendered, /Added label[\s\S]*Added value/);
+  assert.ok(rendered.includes('href="/research/#agents"'));
   assert.doesNotMatch(rendered, /<em>Unsaved|data-reveal|data-tina-form|class="featured-project"|__TINA_/);
   assert.equal(globalThis.fetch.mock.callCount(), 2);
 });

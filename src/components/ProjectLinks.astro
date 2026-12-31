@@ -1,4 +1,6 @@
 ---
+import { isChinese } from '@/lib/i18n';
+const zh = isChinese(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
 
 interface Props { project: CollectionEntry<'projects'>; }
@@ -8,7 +10,7 @@ const publicRepo = repositoryVisibility === 'public' && githubUrl;
 ---
 {(liveUrl || publicRepo) && (
   <span class="project-links">
-    {liveUrl && <a href={liveUrl}>Website</a>}
+    {liveUrl && <a href={liveUrl}>{zh ? '网站' : 'Website'}</a>}
     {publicRepo && <a href={publicRepo}>GitHub</a>}
   </span>
 )}

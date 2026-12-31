@@ -42,11 +42,15 @@ def check_public_content():
     normal = html.decode()
     if f'<link rel="canonical" href="{ROOT}/"' not in normal:
         raise RuntimeError(f"{final}: canonical URL missing")
-    for path in ("/projects/", "/notes/", "/projects/holistic-assistant/", "/2026/02/26/holistic-assistant-setback/"):
+    for path in ("/zh/", "/research/", "/zh/research/", "/zh/about/", "/projects/", "/zh/projects/",
+                 "/notes/", "/zh/notes/", "/projects/holistic-assistant/", "/zh/projects/shutterbound/",
+                 "/2026/02/26/holistic-assistant-setback/", "/en/2026/02/26/holistic-assistant-setback/"):
         final, page = fetch(ROOT + path)
         if final != ROOT + path or b"<h1" not in page or f'<link rel="canonical" href="{final}"'.encode() not in page:
             raise RuntimeError(f"{path}: expected the original content and canonical URL")
-    for path, expected in (("/rss.xml", "rss"), ("/sitemap-index.xml", "sitemapindex")):
+        if b'hreflang="zh-CN"' not in page or b'hreflang="en"' not in page:
+            raise RuntimeError(f"{path}: missing language alternatives")
+    for path, expected in (("/rss.xml", "rss"), ("/en/rss.xml", "rss"), ("/sitemap-index.xml", "sitemapindex")):
         _, body = fetch(ROOT + path)
         feed = ElementTree.fromstring(body)
         if feed.tag.split("}")[-1] != expected:

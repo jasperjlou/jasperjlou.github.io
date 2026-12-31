@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Research" description="Jiarui Lou’s work on reinforcement learning, agent reasoning and evaluation, 3D perception, spatial grounding and retrieval-augmented generation.">
+  <article class="shell reading research">
+    <h1>Research</h1>
+    <p>I’m an undergraduate research assistant at CUHK-Shenzhen, advised by <a href="https://sds.cuhk.edu.cn/en/teacher/571">Prof. Benyou Wang</a>. I work on machine learning and human–AI interaction.</p>
+    <p>For my independent study in spring 2027, I plan to explore how people correct an agent as it navigates. If I tell it to take the stairs on the left, how does it work out which stairs I mean? When should it ask me for help?</p>
+
+    <section aria-labeledby="feedback">
+      <h2 id="feedback">Reinforcement learning and human feedback</h2>
+      <p>In one of my experiments, a player can press a key to reward a robot dog as it makes its way through an obstacle course. By the time the player presses the key, the dog may have taken another step.</p>
+      <p>I implemented Watkins’ Q(λ) in C++. The agent keeps a fading record of the actions it took, called an eligibility trace. A reward can then affect the value of an earlier action, such as the turn that took the dog around a box.</p>
+      <p>On each of three courses, I ran eight trials, trained the agent for 60 episodes and ran eight more trials. I froze the policy during both sets of tests. The agent finished <strong>0 of 24</strong> trials before training and <strong>24 of 24</strong> afterward.</p>
+      <p>All three courses were familiar by then. The agent also earned a reward for reaching the goal. To isolate the effect of human feedback, I’d need to repeat the training with that feedback switched off and compare the two policies on new courses.</p>
+    </section>
+
+    <section aria-labeledby="agents">
+      <h2 id="agents">Agent reasoning and evaluation</h2>
+      <p>In <a href="/projects/cuhksz-microworld/">CUHKSZ MicroWorld</a>, I can give a rule-based agent a destination and follow its route. I can also walk the route myself. That helps me check whether a failure comes from the agent’s choice of route or from a path that looks open but is impossible to cross.</p>
+      <p>For <a href="/projects/shutterbound/">CUHKSZ GTA</a>, I built a second kind of test. A vision agent sees the screen and uses the same controls as a player. It has no access to the map coordinates or the game’s internal state.</p>
+      <p>In one test, the agent got stuck at a railing above a stage. It couldn’t find a way to the stairs. I reproduced the view, traced the problem to a prop blocking the route and added a test that checks the path from that spot.</p>
+    </section>
+
+    <section aria-labeledby="perception">
+      <h2 id="perception">3D perception and spatial grounding</h2>
+      <p>Before an agent can follow a direction like “go to the chair by the window,” it needs to identify the chair. I tested a pretrained Point Transformer V3 on two views of our university library. The two samples shared no LiDAR points.</p>
+      <table class="recall">
+        <caption>How many of the labeled points did the model recognize?</caption>
+        <thead>
+          <tr><th scope="col">Object</th><th scope="col">First view</th><th scope="col">Second view</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Desk surface</th><td>879 of 1,107 <span>79.4%</span></td><td>173 of 411 <span>42.1%</span></td></tr>
+          <tr><th scope="row">Chair</th><td>217 of 250 <span>86.8%</span></td><td>17 of 731 <span>2.3%</span></td></tr>
+        </tbody>
+      </table>
+      <p>In the second view, the model labeled 577 chair points as wall. I compared the predictions from an RTX 4090D on the university cluster with a CPU run on my Mac. They agreed on all 53,726 points across the two views, including the mistakes.</p>
+      <p>I kept the measured furniture geometry for the reconstruction. These two samples tell me how many labeled points the model found in each view. They don’t tell me how often it mistook another object for a chair, or how well it would do elsewhere in the building.</p>
+    </section>
+
+    <section aria-labeledby="retrieval">
+      <h2 id="retrieval">Retrieval-augmented generation</h2>
+      <p>When I’m planning my courses, I often want to know what happens if I move one of them to next term. Finding the relevant paragraph in a handbook answers only part of that question. I also need to know which later courses depend on it.</p>
+      <p>I built <a href="/projects/holistic-assistant/">Holistic Assistant</a> to do both. It retrieves the relevant program documents for the language model and checks the proposed plan against structured course and prerequisite data.</p>
+      <p>In May 2026, I tested 75 versions of course plans across 34 majors. All 19,959 checks passed. They covered things like course details, term schedules, university requirements and what appeared on screen. To check the model’s explanations, I still have to go back to the original documents.</p>
+    </section>
+  </article>
+</BaseLayout>

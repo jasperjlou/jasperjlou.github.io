@@ -1,0 +1,87 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, normalizeList, toTaxonomySlug } from '@/data/site';
+import { isChinese, localizedPath, topicName } from '@/lib/i18n';
+import { noteText } from '@/lib/localizedContent';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const translated = new Set((await getCollection('postsEn')).map(p => p.id));
+  return posts.flatMap(post => {
+    const date = post.data.date;
+    const locales = translated.has(post.id) ? [undefined, 'en'] : [undefined];
+    return locales.map(locale => ({
+      params: {
+        locale,
+        year: String(date.getUTCFullYear()),
+        month: String(date.getUTCMonth() + 1).padStart(2, '0'),
+        day: String(date.getUTCDate()).padStart(2, '0'),
+        slug: post.data.slug,
+      },
+      props: { post },
+    }));
+  });
+}
+
+interface Props { post: CollectionEntry<'posts'>; }
+const { post } = Astro.props;
+const zh = isChinese(Astro.url.pathname);
+const original = await render(post);
+const english = await getEntry('postsEn', post.id);
+const translation = english && await render(english);
+const { Content, headings } = zh || !translation ? original : translation;
+const sections = headings.filter(heading => heading.depth === 2);
+const alternate = zh ? translation : original;
+// A new heading in just one language would shift every subsequent link.
+const sameOutline = alternate && headings.length === alternate.headings.length &&
+  headings.every(({ depth }, i) => depth === alternate.headings[i].depth);
+const translatedHeadings = sameOutline
+  ? Object.fromEntries(headings.map(({ slug }, i) => [slug, alternate.headings[i].slug]))
+  : {};
+const categories = normalizeList(post.data.categories);
+const project = post.data.project ? await getEntry('projects', post.data.project) : undefined;
+const series = (await getCollection('posts', ({ data }) => !data.draft && data.project === post.data.project))
+  .sort((a, b) => a.data.order - b.data.order || a.data.date.valueOf() - b.data.date.valueOf());
+const position = series.findIndex(item => item.id === post.id);
+const previous = series[position - 1] && await noteText(series[position - 1], zh);
+const next = series[position + 1] && await noteText(series[position + 1], zh);
+const text = zh || !english ? post.data : english.data;
+---
+
+<BaseLayout title={text.title} description={text.description} translatedHeadings={translatedHeadings}
+  published={post.data.date} modified={post.data.updated} bilingual={!!english}>
+  <article class="shell reading article">
+    <header>
+      <a class="back" href={localizedPath('/notes/', zh)}>← {zh ? '全部文章' : 'All notes'}</a>
+      <h1>{text.title}</h1>
+      <div class="article-meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        {categories.map(category => <a href={localizedPath(`/categories/${toTaxonomySlug(category)}/`, zh)}>{topicName(category, zh)}</a>)}
+        {text.stage && <span>{text.stage}</span>}
+        {project && <a href={localizedPath(`/projects/${project.id}/`, zh)}>{zh ? '项目近况' : 'Project updates'}</a>}
+      </div>
+    </header>
+    {sections.length >= 3 && (
+      <details class="contents">
+        <summary>{zh ? '文章目录' : 'Contents'}</summary>
+        <nav aria-label={zh ? '文章目录' : 'Contents'}>
+          <ol>
+            {sections.map(section => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}
+          </ol>
+        </nav>
+      </details>
+    )}
+    <div class="prose"><Content /></div>
+    {post.data.tags.length > 0 && (
+      <nav class="tags" aria-label={zh ? '文章标签' : 'Tags'}>
+        {post.data.tags.map(tag => <a href={localizedPath(`/tags/${toTaxonomySlug(tag)}/`, zh)}>#{topicName(tag, zh)}</a>)}
+      </nav>
+    )}
+    <nav class="series" aria-label={zh ? '前后文章' : 'More in this series'}>
+      {previous && <a href={previous.path} rel="prev"><small>{zh ? '上一篇' : 'Previous'}</small>{previous.title}</a>}
+      {next && <a href={next.path} rel="next"><small>{zh ? '下一篇' : 'Next'}</small>{next.title}</a>}
+    </nav>
+    <a class="back" href="#main-content">{zh ? '回到页首' : 'Back to top'} ↑</a>
+  </article>
+</BaseLayout>

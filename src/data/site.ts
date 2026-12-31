@@ -2,17 +2,18 @@ export const SITE = {
   title: "JasperLou's Journey of CS",
   shortTitle: 'Jasper Lou',
   description: 'Computer science projects and development notes by Jasper Jiarui Lou, a student at CUHK-Shenzhen.',
-  author: 'Jasper Jiarui Lou',
+  author: 'Jiarui (Jasper) Lou',
   email: '125090445@link.cuhk.edu.cn',
   github: 'https://github.com/jasperjlou',
   url: 'https://jasperjlou.me',
 };
 
 export const NAV_ITEMS = [
-  { href: '/', label: 'Home' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/notes/', label: 'Notes' },
-  { href: '/about/', label: 'About' },
+  { href: '/', label: 'Home', labelZh: '首页' },
+  { href: '/research/', label: 'Research', labelZh: '研究' },
+  { href: '/projects/', label: 'Projects', labelZh: '项目' },
+  { href: '/notes/', label: 'Notes', labelZh: '文章' },
+  { href: '/about/', label: 'About', labelZh: '关于我' },
 ];
 
 export const formatDate = (date: Date) =>

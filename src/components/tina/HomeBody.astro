@@ -3,18 +3,24 @@ import { getCollection } from 'astro:content';
 import { tinaField } from '@tinacms/astro/tina-field';
 import HomeHeroFacts from '@/components/tina/HomeHeroFacts.astro';
 import PostCard from '@/components/PostCard.astro';
-import ProjectLinks from '@/components/ProjectLinks.astro';
+import { projectText } from '@/lib/localizedContent';
 import { SITE } from '@/data/site';
 import type { CmsHome } from '@/lib/tina/data';
 
-interface Props { data?: CmsHome | null; previewFactsSlot?: string; }
-const { data, previewFactsSlot } = Astro.props;
+interface Props { zh?: boolean; data?: CmsHome | null; previewFactsSlot?: string; }
+const { data, previewFactsSlot, zh = false } = Astro.props;
+const root = zh ? '/zh' : '';
 const sections = data?.sections ?? [];
+const selected = ['shutterbound', 'cuhksz-microworld', 'holistic-assistant'];
 const projects = (await getCollection('projects'))
-  .filter(project => ['shutterbound', 'holistic-assistant', 'cuhksz-microworld'].includes(project.id))
-  .sort((a, b) => a.data.order - b.data.order);
+  .filter(project => selected.includes(project.id))
+  .sort((a, b) => selected.indexOf(a.id) - selected.indexOf(b.id));
+const links = await Promise.all(projects.map(async project => ({
+  href: `${root}/projects/${project.id}/`,
+  title: (await projectText(project, zh)).data.title,
+})));
 const latest = (await getCollection('posts', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 4);
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 2);
 ---
 
 {sections.map(section => {
@@ -24,23 +30,33 @@ const latest = (await getCollection('posts', ({ data }) => !data.draft))
       <div class="shell home-intro">
         <div class="identity">
           <h1 class="display-title">
-            <span data-tina-field={tinaField(section, 'titleFirst')}>{section.titleFirst}</span>{' '}
-            <span data-tina-field={tinaField(section, 'titleAccent')}>{section.titleAccent}</span>{' '}
-            <span lang="zh-CN" data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span>
+            {zh && <span data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span>}{' '}
+            <span lang="en"><span data-tina-field={tinaField(section, 'titleFirst')}>{section.titleFirst}</span>{' '}<span data-tina-field={tinaField(section, 'titleAccent')}>{section.titleAccent}</span></span>{' '}
+            {!zh && <span lang="zh-CN" data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span>}
           </h1>
           <p data-tina-field={tinaField(section, 'eyebrow')}>{section.eyebrow}</p>
-          <nav class="contact" aria-label="Contact">
-            <a href={`mailto:${SITE.email}`}>Email</a>
+          <nav class="contact" aria-label={zh ? '个人资料' : 'Profile'}>
+            <a href={`mailto:${SITE.email}`}>{zh ? '邮箱' : 'Email'}</a>
             <a href={SITE.github}>GitHub</a>
-            <a href="/about/">About me</a>
+            <a href={`${root}/about/`}>{zh ? '教育与经历' : 'Education & experience'}</a>
           </nav>
         </div>
         <div class="bio">
           <p data-tina-field={tinaField(section, 'lead')}>{section.lead}</p>
           <p data-tina-field={tinaField(section, 'aside')}>{section.aside}</p>
-          {previewFactsSlot ?? <HomeHeroFacts facts={section.facts} />}
         </div>
       </div>
+      {(previewFactsSlot || section.facts?.some(Boolean)) && (
+        <div class="shell home-work">
+          <div class="section-title">
+            <h2>{zh ? '研究方向' : 'Research interests'}</h2>
+            <a href={`${root}/research/`}>{zh ? '实验与结果' : 'Experiments and results'}</a>
+          </div>
+          <dl>
+            {previewFactsSlot ?? <HomeHeroFacts zh={zh} facts={section.facts} />}
+          </dl>
+        </div>
+      )}
     </section>
   );
 
@@ -48,19 +64,16 @@ const latest = (await getCollection('posts', ({ data }) => !data.draft))
     <section class="featured-project" data-tina-field={tinaField(section)}>
       <div class="shell home-section">
         <div class="section-title">
-          <h2><span data-tina-field={tinaField(section, 'titleFirst')}>{section.titleFirst}</span>{' '}<span data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span></h2>
-          <a href="/projects/" data-tina-field={tinaField(section, 'eyebrow')}>{section.eyebrow}</a>
+          <h2><span data-tina-field={tinaField(section, 'titleFirst')}>{section.titleFirst}</span>{zh ? '' : ' '}<span data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span></h2>
+          <a href={`${root}/projects/`} data-tina-field={tinaField(section, 'eyebrow')}>{section.eyebrow}</a>
         </div>
-        <div class="project-list">
-          {projects.map(project => (
-            <article class="project-entry">
-              <h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3>
-              <ProjectLinks project={project} />
-              {project.id === 'holistic-assistant'
-                ? <p data-tina-field={tinaField(section, 'intro')}>{section.intro}</p>
-                : <p>{project.data.description}</p>}
-            </article>
-          ))}
+        <div>
+          <p data-tina-field={tinaField(section, 'intro')}>{section.intro}</p>
+          <ul class="work-links" aria-label={zh ? '部分项目' : 'Selected projects'}>
+            {links.map(link => (
+              <li><a href={link.href}>{link.title}</a></li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -70,13 +83,13 @@ const latest = (await getCollection('posts', ({ data }) => !data.draft))
     <section class="latest-notes" data-tina-field={tinaField(section)}>
       <div class="shell home-section">
         <div class="section-title">
-          <h2><span data-tina-field={tinaField(section, 'titleFirst')}>{section.titleFirst}</span>{' '}<span data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span></h2>
-          <a href="/notes/" data-tina-field={tinaField(section, 'linkLabel')}>{section.linkLabel}</a>
-          <a href="/rss.xml" data-tina-field={tinaField(section, 'eyebrow')}>{section.eyebrow}</a>
+          <h2><span data-tina-field={tinaField(section, 'titleFirst')}>{section.titleFirst}</span>{zh ? '' : ' '}<span data-tina-field={tinaField(section, 'titleLast')}>{section.titleLast}</span></h2>
+          <a href={`${root}/notes/`} data-tina-field={tinaField(section, 'linkLabel')}>{section.linkLabel}</a>
+          <a href={zh ? '/rss.xml' : '/en/rss.xml'} data-tina-field={tinaField(section, 'eyebrow')}>{section.eyebrow}</a>
         </div>
         <div>
           <p class="notes-intro" data-tina-field={tinaField(section, 'intro')}>{section.intro}</p>
-          {latest.map(post => <PostCard post={post} heading="h3" compact />)}
+          {latest.map(post => <PostCard zh={zh} post={post} heading="h3" compact />)}
         </div>
       </div>
     </section>

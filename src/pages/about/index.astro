@@ -3,15 +3,45 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/data/site';
 ---
 
-<BaseLayout title="About" description="I’m Jasper Lou, a computer science and engineering student at CUHK-Shenzhen. I work on reinforcement learning and human–AI interaction.">
+<BaseLayout title="About" description="Jiarui Lou (Jasper), a computer science and engineering undergraduate at CUHK-Shenzhen. Education, research experience, engineering and writing.">
   <article class="shell reading about">
-    <h1>Jasper Jiarui Lou <span lang="zh-CN">娄家瑞</span></h1>
-    <p>I’m Jasper. I study computer science and engineering at The Chinese University of Hong Kong, Shenzhen, where I’m an undergraduate research assistant with <a href="https://sds.cuhk.edu.cn/en/teacher/571">Prof. Benyou Wang</a>. I’m interested in reinforcement learning and human–AI interaction.</p>
-    <p>I’ve ended up modelling our university library twice.</p>
-    <p>The first time, in <a href="/projects/cuhksz-microworld/">CUHKSZ MicroWorld</a>, I was trying to get an agent across the ground floor. Even the small change in height where the stone floor meets the carpet mattered.</p>
-    <p>For <a href="/projects/shutterbound/">Shutterbound (港中深 GTA)</a>, I rebuilt all five floors from 3D scans. In the game you can take a book off the shelf, flip through it, put it back and pick up where you left off.</p>
-    <p>I <a href="/2025/10/02/hello-world/">started this blog</a> in October 2025 to write about <a href="/projects/holistic-assistant/">Holistic Assistant</a>, a course planner I was building. By February, after seeing a demo of an AI agent doing much of the same work, I was wondering <a href="/2026/02/26/holistic-assistant-setback/">whether the planner was still worth building</a>. Both posts are in Chinese.</p>
-    <h2>Contact</h2>
+    <h1>Jiarui (Jasper) Lou <span lang="zh-CN">娄家瑞</span></h1>
+    <p>I go by Jasper. I study computer science and engineering at The Chinese University of Hong Kong, Shenzhen. I’m interested in <a href="/research/">how AI agents learn and reason</a>, particularly when they have to make sense of what a person tells them.</p>
+
+    <h2 id="education">Education</h2>
+    <dl class="background">
+      <div>
+        <dt>Expected 2029</dt>
+        <dd><strong>The Chinese University of Hong Kong, Shenzhen</strong><br />B.Sc. in Computer Science and Engineering, School of Data Science. I’m a member of the Computer Association and TIDE, a student research interest group.</dd>
+      </div>
+      <div>
+        <dt>Jun–Aug 2026</dt>
+        <dd><strong>University of California, Berkeley</strong><br />As a visiting summer student, I studied discrete mathematics and machine structures. For CS 61C, I designed and tested a RISC-V processor in Logisim, including its arithmetic unit, registers, memory interface and control logic for branches and jumps.</dd>
+      </div>
+      <div>
+        <dt>Jan–Feb 2026</dt>
+        <dd><strong>Oxford Prospects Programmes</strong><br />Our team took first place in the STEM capstone presentations for New Frontiers of Science. We presented a design for extreme environments.</dd>
+      </div>
+    </dl>
+
+    <h2 id="experience">Experience</h2>
+    <dl class="background">
+      <div>
+        <dt>2026–present</dt>
+        <dd><strong>Undergraduate research assistant, CUHK-Shenzhen</strong><br />I work with <a href="https://sds.cuhk.edu.cn/en/teacher/571">Prof. Benyou Wang</a>. My work includes implementing reinforcement learning algorithms in C++, building interactive tasks and designing tests for agents with limited information.</dd>
+      </div>
+      <div>
+        <dt>Jul 2023</dt>
+        <dd><strong>Game R&amp;D and operations intern, iDreamSky</strong><br />I took part in internal playtests in Shenzhen and reviewed the games from a player’s perspective.</dd>
+      </div>
+    </dl>
+
+    <h2 id="systems">Computing and systems</h2>
+    <p>For the library in <a href="/projects/shutterbound/">CUHKSZ GTA</a>, I worked with roughly 44 million LiDAR points. I wrote Python tools to schedule reconstruction and model evaluation jobs with Slurm, separate CPU preparation from GPU inference and resume interrupted runs without repeating completed work.</p>
+    <p>I also build software I use myself. I run a <a href="/projects/holistic-assistant/">course planner</a> with Flask and Docker, and use <a href="/projects/ai-sync/">Python and GitHub Actions</a> to keep my development tools in sync across computers.</p>
+
+    <h2>Writing</h2>
+    <p>I started this blog in October 2025, when I was trying to make sense of my degree requirements. A few months later I watched an AI agent do much of what I’d built and <a href="/en/2026/02/26/holistic-assistant-setback/">wrote about whether I should keep going</a>. I wrote the <a href="/notes/">original posts</a> in Chinese. You can switch between the two versions at the top of each post.</p>
     <p>You can reach me at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or find my public work on <a href={SITE.github}>GitHub</a>.</p>
   </article>
 </BaseLayout>

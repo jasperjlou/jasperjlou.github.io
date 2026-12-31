@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Page not found" description="This page does not exist or has moved." noindex>
+<BaseLayout title="Page not found" description="This page does not exist or has moved." noindex bilingual={false}>
   <section class="shell reading">
-    <h1>Page not found</h1>
+    <h1>Page not found <span lang="zh-CN">找不到这个页面</span></h1>
     <p>This link may be out of date. Try the <a href="/">homepage</a>, <a href="/projects/">projects</a> or <a href="/archives/">archive</a>.</p>
+    <p lang="zh-CN">这个链接可能过期了。可以回到<a href="/zh/">首页</a>，或者看一下<a href="/zh/projects/">项目</a>和<a href="/zh/archives/">文章归档</a>。</p>
   </section>
 </BaseLayout>

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeBody from '@/components/tina/HomeBody.astro';
+import { getHome } from '@/lib/tina/data';
+const home = (await getHome('zh.json')).data.home;
+---
+<BaseLayout title={home.seoTitle} description={home.seoDescription}>
+  <HomeBody data={home} zh />
+</BaseLayout>

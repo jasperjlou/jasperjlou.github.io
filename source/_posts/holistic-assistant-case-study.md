@@ -292,196 +292,196 @@ def build_prompt(course_code, user_query, context):
 #  官方数据未提供难度评级。"
 ```
 
-            #### 3. 数据预处理：Structure-Aware Parsing 与 Global Context Preservation
+#### 3. 数据预处理：Structure-Aware Parsing 与 Global Context Preservation
 
-            **核心问题**：传统 RAG 的"Naive Chunking"策略会破坏培养方案文档中的**长距离依赖关系**（Long-range Dependencies）。
+**核心问题**：传统 RAG 的"Naive Chunking"策略会破坏培养方案文档中的**长距离依赖关系**（Long-range Dependencies）。
 
-            **为什么不能分块？**
+**为什么不能分块？**
 
-            培养方案 PDF 的典型结构：
-            ```
-            Year 1:
-              - CSC1001 (Prerequisite: None)
-              - CSC1002 (Prerequisite: CSC1001)  ← 依赖关系跨越多个页面
-              - MAT1001 (Prerequisite: None)
+培养方案 PDF 的典型结构：
+```
+Year 1:
+  - CSC1001 (Prerequisite: None)
+  - CSC1002 (Prerequisite: CSC1001)  ← 依赖关系跨越多个页面
+  - MAT1001 (Prerequisite: None)
 
-            Year 2:
-              - CSC3100 (Prerequisite: CSC1001, CSC1002)  ← 依赖关系跨越年份
-            ```
+Year 2:
+  - CSC3100 (Prerequisite: CSC1001, CSC1002)  ← 依赖关系跨越年份
+```
 
-            如果按固定大小（如 512 tokens）分块：
-            - **Chunk 1** (Page 1-2): "CSC1001, CSC1002..."
-            - **Chunk 2** (Page 3-4): "CSC3100 (Prerequisite: CSC1001, CSC1002)"
-            - **问题**：当用户问"CSC3100 的先修是什么"时，Chunk 2 包含先修信息，但 Chunk 1（CSC1001/CSC1002 的定义）可能不在检索结果中，导致 LLM 无法理解完整的课程体系。
+如果按固定大小（如 512 tokens）分块：
+- **Chunk 1** (Page 1-2): "CSC1001, CSC1002..."
+- **Chunk 2** (Page 3-4): "CSC3100 (Prerequisite: CSC1001, CSC1002)"
+- **问题**：当用户问"CSC3100 的先修是什么"时，Chunk 2 包含先修信息，但 Chunk 1（CSC1001/CSC1002 的定义）可能不在检索结果中，导致 LLM 无法理解完整的课程体系。
 
-            **架构决策：Global Context Preservation**
+**架构决策：Global Context Preservation**
 
-            我选择使用 **Gemini 1.5 Flash 的 1M+ token 上下文窗口**，将整个培养方案（前 4 年核心要求，约 30-50 页）作为**单一文档**一次性注入，而非分块：
+我选择使用 **Gemini 1.5 Flash 的 1M+ token 上下文窗口**，将整个培养方案（前 4 年核心要求，约 30-50 页）作为**单一文档**一次性注入，而非分块：
 
-            ```python
-            def extract_course_structure(pdf_path: Path) -> str:
-                """
-                Structure-Aware Parsing: 保持文档的时序逻辑和依赖关系
-                """
-                # 使用 PyPDF2 提取完整文本（保持页面顺序）
-                reader = PyPDF2.PdfReader(pdf_path)
-                full_text = ""
-                for page in reader.pages[:50]:  # 前 50 页（覆盖 4 年）
-                    full_text += page.extract_text() + "\n"
+```python
+def extract_course_structure(pdf_path: Path) -> str:
+    """
+    Structure-Aware Parsing: 保持文档的时序逻辑和依赖关系
+    """
+    # 使用 PyPDF2 提取完整文本（保持页面顺序）
+    reader = PyPDF2.PdfReader(pdf_path)
+    full_text = ""
+    for page in reader.pages[:50]:  # 前 50 页（覆盖 4 年）
+        full_text += page.extract_text() + "\n"
 
-                # 关键：不 chunk，直接喂给 Gemini（利用大上下文窗口）
-                prompt = f"""
-                Parse this Study Scheme document. Extract:
-                1. Course codes (e.g., CSC1001)
-                2. Prerequisites (which courses require which)
-                3. Year-by-year structure
-                4. Required vs. Elective classification
+    # 关键：不 chunk，直接喂给 Gemini（利用大上下文窗口）
+    prompt = f"""
+    Parse this Study Scheme document. Extract:
+    1. Course codes (e.g., CSC1001)
+    2. Prerequisites (which courses require which)
+    3. Year-by-year structure
+    4. Required vs. Elective classification
 
-                Document:
-                {full_text}
-                """
+    Document:
+    {full_text}
+    """
 
-                # Gemini 1.5 Flash 可以一次性处理 ~50K tokens
-                structured_data = gemini_api.generate(prompt, model="gemini-1.5-flash")
-                return structured_data
-            ```
+    # Gemini 1.5 Flash 可以一次性处理 ~50K tokens
+    structured_data = gemini_api.generate(prompt, model="gemini-1.5-flash")
+    return structured_data
+```
 
-            **Trade-off 分析**：
+**Trade-off 分析**：
 
-            | 方案 | Latency | 上下文完整性 | 成本 | 选择 |
-            |------|---------|-------------|------|------|
-            | **Naive Chunking** | 低（~200ms） | ❌ 破坏依赖关系 | 低 | ❌ |
-            | **Semantic Chunking** | 中（~500ms） | ⚠️ 部分保留 | 中 | ❌ |
-            | **Global Context (我的方案)** | 中（~800ms） | ✅ 完整保留 | 中 | ✅ |
+| 方案 | Latency | 上下文完整性 | 成本 | 选择 |
+|------|---------|-------------|------|------|
+| **Naive Chunking** | 低（~200ms） | ❌ 破坏依赖关系 | 低 | ❌ |
+| **Semantic Chunking** | 中（~500ms） | ⚠️ 部分保留 | 中 | ❌ |
+| **Global Context (我的方案)** | 中（~800ms） | ✅ 完整保留 | 中 | ✅ |
 
-            **为什么选择 PyPDF2？**
+**为什么选择 PyPDF2？**
 
-            虽然 PyPDF2 在扫描版 PDF 上表现不佳，但 CUHK-SZ 的培养方案都是**文本型 PDF**（非扫描），PyPDF2 的优势：
-            - **零依赖**：无需 OCR 引擎（Tesseract）或图像处理库
-            - **轻量级**：单文件提取 <100ms
-            - **结构化保留**：保持页面顺序和文本流
+虽然 PyPDF2 在扫描版 PDF 上表现不佳，但 CUHK-SZ 的培养方案都是**文本型 PDF**（非扫描），PyPDF2 的优势：
+- **零依赖**：无需 OCR 引擎（Tesseract）或图像处理库
+- **轻量级**：单文件提取 <100ms
+- **结构化保留**：保持页面顺序和文本流
 
-            对于 2 份扫描版 PDF（失败率 6%），v1 计划用 Gemini Vision API 做 OCR + 结构化理解。
+对于 2 份扫描版 PDF（失败率 6%），v1 计划用 Gemini Vision API 做 OCR + 结构化理解。
 
-            ---
+---
 
-            #### 3.4 极致性能：双层缓存架构 (Tiered Caching Architecture)
+#### 3.4 极致性能：双层缓存架构 (Tiered Caching Architecture)
 
-            为了平衡极低延迟 (Ultra-low Latency) 与 Token 成本效率，全人助手 v0 引入了工业级的双层缓存机制：
+为了平衡极低延迟 (Ultra-low Latency) 与 Token 成本效率，全人助手 v0 引入了工业级的双层缓存机制：
 
-            **L1 本地热缓存 (In-Memory Hot Cache)**：
+**L1 本地热缓存 (In-Memory Hot Cache)**：
 
-            利用 Python `lru_cache` 或全局字典，将高频访问的课程元数据驻留在服务器 RAM 中。
+利用 Python `lru_cache` 或全局字典，将高频访问的课程元数据驻留在服务器 RAM 中。
 
-            - **效果**：对于热门课程查询，实现 < 10ms 的亚毫秒级响应，完全绕过网络请求。
+- **效果**：对于热门课程查询，实现 < 10ms 的亚毫秒级响应，完全绕过网络请求。
 
-            ```python
-            # L1 Cache Implementation (Simplified)
-            from functools import lru_cache
+```python
+# L1 Cache Implementation (Simplified)
+from functools import lru_cache
 
-            @lru_cache(maxsize=2000)
-            def load_course_meta_cached(course_code: str):
-                """L1: In-Memory Hot Cache (~0.1ms latency)"""
-                # 实战中直接读取 RAM 中的预加载字典
-                return COURSE_DB.get(course_code)
-            ```
+@lru_cache(maxsize=2000)
+def load_course_meta_cached(course_code: str):
+    """L1: In-Memory Hot Cache (~0.1ms latency)"""
+    # 实战中直接读取 RAM 中的预加载字典
+    return COURSE_DB.get(course_code)
+```
 
-            **L2 远程上下文缓存 (Gemini Context Caching)**：
+**L2 远程上下文缓存 (Gemini Context Caching)**：
 
-            针对几十万 Token 的《培养方案》PDF，利用 Gemini API 的 Context Caching 功能。
+针对几十万 Token 的《培养方案》PDF，利用 Gemini API 的 Context Caching 功能。
 
-            - **机制**：将预处理后的长文本上下文"冻结"在 Google 服务器端，赋予 TTL (Time-To-Live)。
-            - **价值**：避免了每次请求都重复上传巨大的 PDF 上下文，将 Input Token Cost 降低了 90% 以上，同时显著减少了 Time-to-First-Token (TTFT)。
+- **机制**：将预处理后的长文本上下文"冻结"在 Google 服务器端，赋予 TTL (Time-To-Live)。
+- **价值**：避免了每次请求都重复上传巨大的 PDF 上下文，将 Input Token Cost 降低了 90% 以上，同时显著减少了 Time-to-First-Token (TTFT)。
 
-            ```python
-            # L2 Cache: Gemini Context Caching
-            from google.generativeai import caching
+```python
+# L2 Cache: Gemini Context Caching
+from google.generativeai import caching
 
-            def get_cached_pdf_content(pdf_path):
-                # Check if cache exists remotely
-                if cache := caching.CachedContent.get(name=pdf_path.stem):
-                    return cache
+def get_cached_pdf_content(pdf_path):
+    # Check if cache exists remotely
+    if cache := caching.CachedContent.get(name=pdf_path.stem):
+        return cache
 
-                # Create new cache (TTL 1 hour)
-                content = caching.CachedContent.create(
-                    model="models/gemini-1.5-flash-001",
-                    contents=[pdf_text],
-                    ttl=datetime.timedelta(minutes=60)
-                )
-                return content
-            ```
+    # Create new cache (TTL 1 hour)
+    content = caching.CachedContent.create(
+        model="models/gemini-1.5-flash-001",
+        contents=[pdf_text],
+        ttl=datetime.timedelta(minutes=60)
+    )
+    return content
+```
 
-            #### 3.5 数据鲁棒性：多级实体解析 (Multi-stage Entity Resolution)
+#### 3.5 数据鲁棒性：多级实体解析 (Multi-stage Entity Resolution)
 
-            针对 PDF 文本中潜在的 OCR 错误或排版噪声（如 `CSC-3001` vs `CSC 3001`），系统摒弃了脆弱的纯正则匹配，构建了三段式标准化流水线：
+针对 PDF 文本中潜在的 OCR 错误或排版噪声（如 `CSC-3001` vs `CSC 3001`），系统摒弃了脆弱的纯正则匹配，构建了三段式标准化流水线：
 
-            1. **标准化层 (Normalization Layer)**：全角转半角、去除不可见字符、统一大小写。
-            2. **正则提取 (Regex Extraction)**：提取高置信度的候选课程代码。
-            3. **模糊匹配兜底 (Fuzzy Matching Fallback)**：
-               - 引入 Levenshtein Distance (编辑距离) 算法。
-               - 设置阈值（如 Similarity > 0.9），确保即使用户输入了 `C$C3001` 或 PDF 存在扫描噪点，依然能正确链接到 SIS 数据库中的目标实体。
+1. **标准化层 (Normalization Layer)**：全角转半角、去除不可见字符、统一大小写。
+2. **正则提取 (Regex Extraction)**：提取高置信度的候选课程代码。
+3. **模糊匹配兜底 (Fuzzy Matching Fallback)**：
+   - 引入 Levenshtein Distance (编辑距离) 算法。
+   - 设置阈值（如 Similarity > 0.9），确保即使用户输入了 `C$C3001` 或 PDF 存在扫描噪点，依然能正确链接到 SIS 数据库中的目标实体。
 
-            ```python
-            # Multi-stage Entity Resolution Pipeline
-            import re
-            from rapidfuzz import process, fuzz
+```python
+# Multi-stage Entity Resolution Pipeline
+import re
+from rapidfuzz import process, fuzz
 
-            def resolve_entity(raw_input: str, valid_codes: list) -> str:
-                # 1. Normalization
-                clean_input = raw_input.strip().upper().replace(" ", "")
+def resolve_entity(raw_input: str, valid_codes: list) -> str:
+    # 1. Normalization
+    clean_input = raw_input.strip().upper().replace(" ", "")
 
-                # 2. Exact Match (O(1))
-                if clean_input in valid_codes:
-                    return clean_input
+    # 2. Exact Match (O(1))
+    if clean_input in valid_codes:
+        return clean_input
 
-                # 3. Fuzzy Fallback (Levenshtein Distance)
-                # handle OCR errors like "CSC-1001" or "C$C1001"
-                match = process.extractOne(
-                    clean_input,
-                    valid_codes,
-                    scorer=fuzz.ratio,
-                    score_cutoff=90
-                )
-                if match:
-                    return match[0]
+    # 3. Fuzzy Fallback (Levenshtein Distance)
+    # handle OCR errors like "CSC-1001" or "C$C1001"
+    match = process.extractOne(
+        clean_input,
+        valid_codes,
+        scorer=fuzz.ratio,
+        score_cutoff=90
+    )
+    if match:
+        return match[0]
 
-                return None
-            ```
+    return None
+```
 
-            #### 3.6 高可用设计：异步预取与读写分离 (Async Prefetching & CQRS)
+#### 3.6 高可用设计：异步预取与读写分离 (Async Prefetching & CQRS)
 
-            考虑到教务系统 (SIS) 存在的延迟波动和维护窗口，全人助手拒绝了**"同步阻塞 (Synchronous Blocking)"的请求模式，转而采用异步预取策略**：
+考虑到教务系统 (SIS) 存在的延迟波动和维护窗口，全人助手拒绝了**"同步阻塞 (Synchronous Blocking)"的请求模式，转而采用异步预取策略**：
 
-            - **后台调度 (Background Scheduler)**：系统在低峰期（如凌晨 4:00）通过异步任务（Async Task）主动拉取 SIS 的核心课程数据。
+- **后台调度 (Background Scheduler)**：系统在低峰期（如凌晨 4:00）通过异步任务（Async Task）主动拉取 SIS 的核心课程数据。
 
-            - **读写分离 (CQRS Pattern)**：
-               - **Write Path**: 爬虫脚本 (`sis_sync.py`) 将清洗后的数据写入本地高性能 KV 存储（或 JSON 数据库）。
-               - **Read Path**: 用户的实时请求直接读取本地数据库，完全不依赖 SIS 的实时响应。
+- **读写分离 (CQRS Pattern)**：
+   - **Write Path**: 爬虫脚本 (`sis_sync.py`) 将清洗后的数据写入本地高性能 KV 存储（或 JSON 数据库）。
+   - **Read Path**: 用户的实时请求直接读取本地数据库，完全不依赖 SIS 的实时响应。
 
-            - **成果**：即使 SIS 系统宕机，全人助手依然能基于本地快照（Snapshot）提供服务，实现了 100% 的服务可用性 (Availability)。
+- **成果**：即使 SIS 系统宕机，全人助手依然能基于本地快照（Snapshot）提供服务，实现了 100% 的服务可用性 (Availability)。
 
-            ```python
-            # Async Prefetching Architecture (Simplified)
+```python
+# Async Prefetching Architecture (Simplified)
 
-            # Write Path (Background Worker)
-            # runs via cron/task scheduler
-            def background_sync():
-                print("[Worker] Prefetching SIS data...")
-                # 爬虫逻辑：Fetch -> Clean -> Save to JSON
-                subprocess.run(["python", "sis_sync.py", "search-batch", ...])
+# Write Path (Background Worker)
+# runs via cron/task scheduler
+def background_sync():
+    print("[Worker] Prefetching SIS data...")
+    # 爬虫逻辑：Fetch -> Clean -> Save to JSON
+    subprocess.run(["python", "sis_sync.py", "search-batch", ...])
 
-            # Read Path (API Server)
-            # ZERO dependency on SIS availability
-            @app.route("/api/course/<code >")
-            def get_course_info(code):
-                # Direct read from local Snapshot (sub-millisecond latency)
-                data = load_from_local_snapshot(code)
-                if not data:
-                    return {"status": "stale", "msg": "Syncing..."}
-                return data
-            ```
+# Read Path (API Server)
+# ZERO dependency on SIS availability
+@app.route("/api/course/<code >")
+def get_course_info(code):
+    # Direct read from local Snapshot (sub-millisecond latency)
+    data = load_from_local_snapshot(code)
+    if not data:
+        return {"status": "stale", "msg": "Syncing..."}
+    return data
+```
 
-            #### 4. 数据增强：Entity Linking 与 Single Source of Truth (SSOT) 架构
+#### 4. 数据增强：Entity Linking 与 Single Source of Truth (SSOT) 架构
 
 **核心问题**：PDF 和 SIS 数据存在**冲突**（Data Conflicts），需要建立**仲裁策略**（Arbitration Strategy）。
 

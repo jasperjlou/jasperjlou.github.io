@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="研究" description="我对机器学习和人与 AI 的交互感兴趣。这里记下我在强化学习、智能体评估、三维感知和检索增强生成上做过的一些实验。">
+  <article class="shell reading research">
+    <h1>研究</h1>
+    <p>我在香港中文大学（深圳）做本科生研究助理，导师是<a href="https://sds.cuhk.edu.cn/teacher/571">王本友教授</a>。我主要关注机器学习，以及人和 AI 怎么一起完成一个任务。</p>
+    <p>2027 年春季，我想在独立研究里看看，Agent 怎么理解人给的提示，又该在什么时候自己做决定。比如我跟它说「走左边那个楼梯」，它怎么知道我指的是哪一个？拿不准的时候，它应该继续走，还是停下来问我？</p>
+
+    <section aria-labelledby="feedback">
+      <h2 id="feedback">强化学习与人类反馈</h2>
+      <p>我给一只虚拟机器狗做了三条障碍赛道。训练的时候，看到它绕开箱子，我可以按一下键奖励它。问题是，等我反应过来按下去，它可能又往前走了一步。那我奖励的到底是哪一步？</p>
+      <p>我用 C++ 实现了 Watkins’ Q(λ)。这里用到了资格迹（eligibility trace）。简单来说，最近做过的动作会留下一段记录，时间越久，影响越小。这样我按下奖励键的时候，之前绕开箱子的那个动作也有机会分到一部分奖励。</p>
+      <p>每条赛道先测 8 次，训练 60 轮，再测 8 次。前后测试时我都把策略固定了下来。三条赛道加起来，训练前 <strong>24 次里一次都没跑完</strong>，训练后 <strong>24 次全部跑完</strong>。</p>
+      <p>这三条赛道它都练过了，跑到终点本身也有奖励。光看这个结果，还不知道我按的那几下到底帮了多少忙。要弄清楚这一点，还得再训一组，全程不给人工奖励，然后让两组都去跑没见过的赛道。</p>
+    </section>
+
+    <section aria-labelledby="agents">
+      <h2 id="agents">智能体推理与评估</h2>
+      <p>在 <a href="/zh/projects/cuhksz-microworld/">CUHKSZ MicroWorld</a> 里，我可以给一个按规则行动的 Agent 设定终点，看它怎么走。它在半路卡住了，我就自己沿着这条路走一遍。有时是路线选错了，有时那条路看着能走，我自己过去也会卡住。</p>
+      <p>后来给<a href="/zh/projects/shutterbound/">港中深 GTA</a> 做测试，我又换了个办法。Agent 只能看游戏画面，用普通玩家能用的按键。地图坐标、任务进度这些内部数据，它都读不到。</p>
+      <p>有一次，Agent 走到舞台上方的栏杆旁，从那里找不到下楼的路。我照着当时的画面回到同一个位置，发现舞台边的谱箱把路挡住了。修好以后，我专门给这个位置补了一个测试，检查从栏杆旁能不能绕到楼梯再下到舞台。</p>
+    </section>
+
+    <section aria-labelledby="perception">
+      <h2 id="perception">三维感知与空间指代</h2>
+      <p>比如我说「去窗边那把椅子」，Agent 至少得先把椅子认出来。我从学校图书馆的点云里取了两个视角，用预训练的 Point Transformer V3 做语义分割。这两组数据里没有重复的采样点。</p>
+      <table class="recall">
+        <caption>人工标出来的点里，模型认对了多少？</caption>
+        <thead><tr><th scope="col">对象</th><th scope="col">第一个视角</th><th scope="col">第二个视角</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">桌面</th><td>879 / 1,107 <span>79.4%</span></td><td>173 / 411 <span>42.1%</span></td></tr>
+          <tr><th scope="row">椅子</th><td>217 / 250 <span>86.8%</span></td><td>17 / 731 <span>2.3%</span></td></tr>
+        </tbody>
+      </table>
+      <p>第二个视角里，椅子上的 731 个点有 577 个被认成了墙。我把学校集群上 RTX 4090D 的推理结果和自己 Mac 上用 CPU 跑出来的结果逐点对了一遍。53,726 个点，连错的地方都一模一样。</p>
+      <p>所以重建图书馆的时候，桌椅还是按实测数据来放。这里算的是点的召回率。模型把多少别的东西也认成了椅子，这次没测。只看这两个视角，也推不出它在整栋楼里表现如何。</p>
+    </section>
+
+    <section aria-labelledby="retrieval">
+      <h2 id="retrieval">检索增强生成（RAG）</h2>
+      <p>选课的时候我经常会想，这门课如果下学期再上，会怎么样？翻一下培养方案，大概就知道这门课什么时候该修。那哪些课要先修完这门才能选？会不会连后面几个学期的安排都得改？</p>
+      <p>做<a href="/zh/projects/holistic-assistant/">全人助手</a>时，我把这两件事分开处理。先从培养方案里找到相关条款，让大模型解释，再把修读计划里的课和 SIS 里的先修关系逐一核对。</p>
+      <p>2026 年 5 月，我拿 34 个专业的 75 版修读计划做了测试，19,959 项检查全部通过。这里面查了学期安排、培养要求、课程信息和页面展示等。至于大模型给出的每一句解释有没有依据，还得回到原文件里逐条核实。</p>
+    </section>
+  </article>
+</BaseLayout>

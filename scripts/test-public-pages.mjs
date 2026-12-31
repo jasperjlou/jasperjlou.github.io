@@ -20,6 +20,7 @@ export async function checkPublicPages(browser, base) {
   page.on('request', r => { if (new URL(r.url()).origin !== base) errors.push(r.url()); });
   const links = [];
   const ids = new Map();
+  const languages = new Map();
   try {
     for (const route of routes) {
       const response = await page.goto(base + route);
@@ -35,8 +36,12 @@ export async function checkPublicPages(browser, base) {
           overflow: document.documentElement.scrollWidth - innerWidth,
           nav: all('.site-header nav a').every(link => link.getClientRects().length > 0),
           active: all('.site-header [aria-current]').length,
+          language: document.documentElement.lang,
+          switchTo: one('.site-header a.language')?.getAttribute('href'),
+          alternates: Object.fromEntries(all('link[rel=alternate][hreflang]').map(link => [link.hreflang, link.href])),
+          work: all('.home-work dt a').map(a => a.getAttribute('href')),
           ids: all('[id]').map(node => node.id),
-          links: all('a[href]').map(node => node.href),
+          links: all('a[href]').map(node => ({ href: node.href, toggle: node.matches('.language') })),
           date: one('article header time')?.dateTime,
           visible: getComputedStyle(one('main')).visibility === 'visible' && one('h1').getClientRects().length > 0,
         };
@@ -47,11 +52,27 @@ export async function checkPublicPages(browser, base) {
       assert.equal(data.overflow, 0, route);
       assert.equal(data.canonical, 'https://jasperjlou.me' + encodeURI(route), route);
       assert.equal(data.schema.url, data.canonical);
-      if (['/', '/about/', '/projects/'].includes(route)) {
-        const section = route === '/projects/' ? '#games' : 'main';
-        assert.equal(await page.locator(`${section} a[href="${game}"]`).count(), 1, route);
+      const prefix = route.startsWith('/zh/') ? '/zh' : '';
+      const zh = !!prefix || /^\/\d{4}\//.test(route);
+      assert.equal(data.language, zh ? 'zh-CN' : 'en', route);
+      assert.equal(data.schema.inLanguage, data.language, route);
+      if (data.switchTo) {
+        const other = zh ? 'en' : 'zh-CN';
+        assert.equal(data.alternates[data.language], data.canonical, route);
+        assert.equal(data.alternates[other], 'https://jasperjlou.me' + encodeURI(data.switchTo), route);
+        languages.set(route, data.switchTo);
+      } else {
+        assert.match(route, /^\/\d{4}\//, 'Only original notes without a translation may omit the language link');
       }
-      if (route === game) {
+      if (route === prefix + '/') {
+        assert.ok(data.work.length > 0, route);
+        assert.ok(data.work.every(link => link.startsWith(prefix + '/research/#')), route);
+      }
+      if (['/', '/about/', '/projects/'].includes(route.slice(prefix.length))) {
+        const section = route === prefix + '/projects/' ? '#games' : 'main';
+        assert.equal(await page.locator(`${section} a[href="${prefix + game}"]`).count(), 1, route);
+      }
+      if (route === prefix + game) {
         const shots = page.locator('.project-shots img');
         const count = await shots.count();
         assert.ok(count > 0, 'Missing gameplay screenshots');
@@ -73,19 +94,26 @@ export async function checkPublicPages(browser, base) {
           assert.equal(await page.locator('main a[href*="github.com"]').count(), 0);
         }
       }
-      if (/^\/\d{4}\//.test(route)) {
+      if (/^\/(?:en\/)?\d{4}\//.test(route)) {
         assert.equal(data.schema['@type'], 'Article');
         assert.equal(data.schema.datePublished, data.date);
       }
       ids.set(route, new Set(data.ids));
       assert.equal(ids.get(route).size, data.ids.length, route);
-      for (const href of data.links) {
+      for (const { href, toggle } of data.links) {
         const url = new URL(href);
-        if (url.origin === base) links.push([route, decodeURIComponent(url.pathname), decodeURIComponent(url.hash.slice(1))]);
+        if (url.origin === base) links.push([route, decodeURIComponent(url.pathname), decodeURIComponent(url.hash.slice(1)), toggle]);
       }
     }
-    for (const [from, to, fragment] of links) {
+    for (const [route, other] of languages) {
+      assert.equal(languages.get(other), route, `Non-reciprocal language link from ${route} to ${other}`);
+    }
+    const isChinese = path => /^\/(?:zh|\d{4})\//.test(path);
+    for (const [from, to, fragment, toggle] of links) {
       assert.ok(ids.has(to) || fs.existsSync(path.join(root, to)), `${from} → ${to}`);
+      if (!toggle && languages.has(to)) {
+        assert.equal(isChinese(from), isChinese(to), `Unexpected language change from ${from} to ${to}`);
+      }
       if (fragment) assert.ok(ids.get(to)?.has(fragment), `${from} → ${to}#${fragment}`);
     }
     assert.deepEqual(errors, []);

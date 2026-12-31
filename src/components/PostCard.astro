@@ -1,20 +1,23 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate, postPath } from '@/data/site';
+import { formatDate } from '@/data/site';
+import { isChinese } from '@/lib/i18n';
+import { noteText } from '@/lib/localizedContent';
 
 interface Props {
   post: CollectionEntry<'posts'>;
   compact?: boolean;
   heading?: 'h2' | 'h3';
+  zh?: boolean;
 }
 
-const { post, compact = false, heading: Heading = 'h2' } = Astro.props;
+const { post, compact = false, heading: Heading = 'h2', zh = isChinese(Astro.url.pathname) } = Astro.props;
+const note = await noteText(post, zh);
 ---
-
-<article class:list={['note', { 'note-compact': compact }]} lang="zh-CN">
+<article class:list={['note', { 'note-compact': compact }]} lang={note.language}>
   <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
   <div>
-    <Heading><a href={postPath(post)}>{post.data.title}</a></Heading>
-    {!compact && <p>{post.data.description}</p>}
+    <Heading><a href={note.path}>{note.title}</a></Heading>
+    {!compact && <p>{note.description}</p>}
   </div>
 </article>

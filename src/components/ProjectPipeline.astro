@@ -1,9 +1,11 @@
 ---
+import { isChinese } from '@/lib/i18n';
+const zh = isChinese(Astro.url.pathname);
 interface Props { steps: { title: string; detail: string }[]; }
 const { steps } = Astro.props;
 ---
 <details class="pipeline">
-  <summary>How it works</summary>
+  <summary>{zh ? '具体怎么做' : 'How it works'}</summary>
   <ol>
     {steps.map(step => <li><strong>{step.title}</strong> — {step.detail}</li>)}
   </ol>

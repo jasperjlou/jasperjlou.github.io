@@ -2,6 +2,7 @@
 import SiteHeader from '@/components/SiteHeader.astro';
 import SiteFooter from '@/components/SiteFooter.astro';
 import { SITE } from '@/data/site';
+import { basePath, isChinese, localizedPath } from '@/lib/i18n';
 import '@/styles/global.css';
 
 interface Props {
@@ -10,7 +11,8 @@ interface Props {
   image?: string;
   published?: Date;
   modified?: Date;
-  language?: string;
+  translatedHeadings?: Record<string, string>;
+  bilingual?: boolean;
   noindex?: boolean;
 }
 
@@ -20,12 +22,18 @@ const {
   image = '/assets/project/og-default.svg',
   published,
   modified,
-  language = 'en',
+  translatedHeadings = {},
+  bilingual = true,
   noindex = false,
 } = Astro.props;
 const article = !!published;
-const pageTitle = title === SITE.title || Astro.url.pathname === '/' ? title : `${title} · ${SITE.shortTitle}`;
+const path = Astro.url.pathname;
+const zh = isChinese(path);
+const language = zh ? 'zh-CN' : 'en';
+const pageTitle = title === SITE.title || basePath(path) === '/' ? title : `${title} · ${zh ? '娄家瑞' : SITE.shortTitle}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+const enUrl = new URL(localizedPath(path, false), canonical);
+const zhUrl = new URL(localizedPath(path, true), canonical);
 const socialImage = new URL(image, Astro.site ?? SITE.url);
 const structuredData = {
   '@context': 'https://schema.org',
@@ -38,7 +46,7 @@ const structuredData = {
   headline: article ? title : undefined,
   description,
   url: canonical.toString(),
-  author: { '@type': 'Person', name: SITE.author, url: new URL('/about/', canonical).href, sameAs: [SITE.github] },
+  author: { '@type': 'Person', name: zh ? '娄家瑞' : SITE.author, url: new URL(localizedPath('/about/', zh), canonical).href, sameAs: [SITE.github] },
 };
 ---
 
@@ -54,8 +62,14 @@ const structuredData = {
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && bilingual && <>
+      <link rel="alternate" hreflang="en" href={enUrl} />
+      <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+      <link rel="alternate" hreflang="x-default" href={article ? zhUrl : enUrl} />
+    </>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={zh ? '娄家瑞的博客' : SITE.title} href={zh ? '/rss.xml' : '/en/rss.xml'} />
+    <meta property="og:locale" content={zh ? 'zh_CN' : 'en_US'} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -67,12 +81,48 @@ const structuredData = {
     <meta name="twitter:card" content="summary_large_image" />
     {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}></script>}
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <SiteHeader />
+  <body class:list={{ 'section-navigation': article || basePath(path) === '/research/' }}>
+    <a class="skip-link" href="#main-content">{zh ? '跳到正文' : 'Skip to content'}</a>
+    <SiteHeader bilingual={bilingual} />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />
+    <script is:inline define:vars={{ translatedHeadings }}>
+      (() => {
+        const link = document.querySelector('a.language');
+        if (!link) return;
+        function pointTo(heading) {
+          const id = heading?.id;
+          link.hash = id ? translatedHeadings[id] ?? (heading.closest('.prose') ? '' : id) : '';
+        }
+        function syncSection() {
+          let id;
+          try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ''; }
+          pointTo(document.getElementById(id));
+        }
+        syncSection();
+        window.addEventListener('hashchange', syncSection);
+        // A reader may scroll past the last heading selected in the contents.
+        // Only measure positions when the language link is used.
+        if (document.body.classList.contains('section-navigation')) {
+          link.addEventListener('click', () => {
+            const top = Math.max(0, link.closest('header').getBoundingClientRect().bottom);
+            const readingLine = top + parseFloat(getComputedStyle(document.body).lineHeight) * 1.5;
+            const target = document.querySelector('main :target');
+            if (target) {
+              const y = target.getBoundingClientRect().top;
+              const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+              if (y >= top && (y <= readingLine || atEnd)) {
+                pointTo(target);
+                return;
+              }
+            }
+            const headings = document.querySelectorAll('.prose :is(h2,h3,h4,h5,h6)[id], .research h2[id]');
+            pointTo(Array.from(headings).findLast(h => h.getBoundingClientRect().top <= readingLine));
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

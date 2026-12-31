@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectLinks from '@/components/ProjectLinks.astro';
+import { PROJECT_GROUPS } from '@/data/project-groups';
+
+import { isChinese, locales, localizedPath } from '@/lib/i18n';
+import { projectText } from '@/lib/localizedContent';
+
+export const getStaticPaths = locales;
+const zh = isChinese(Astro.url.pathname);
+const projects = await Promise.all((await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(async project => ({ project, data: (await projectText(project, zh)).data })));
+const groups = PROJECT_GROUPS.map(group => ({
+  ...group,
+  entries: projects.filter(project => project.data.category === group.id),
+})).filter(group => group.entries.length);
+---
+
+<BaseLayout title={zh ? '项目' : 'Projects'} description={zh ? '我做过的智能体导航、学业规划、校园模拟和开发工具。' : 'Jiarui Lou’s projects in agent navigation, academic planning, interactive simulation and software tools.'}>
+  <div class="shell index-page">
+    <h1>{zh ? '项目' : 'Projects'}</h1>
+    {groups.map(group => (
+      <section class="project-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+        <h2 id={`${group.id}-title`}>{zh ? group.titleZh : group.title}</h2>
+        <div class="project-list">
+          {group.entries.map(({ project, data }) => (
+            <article class="project-entry">
+              <h3><a href={localizedPath(`/projects/${project.id}/`, zh)}>{data.title}</a></h3>
+              <ProjectLinks project={project} />
+              <p>{data.summary}</p>
+              <small>{project.data.stack.slice(0, 5).join(' · ')}</small>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

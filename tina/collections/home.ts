@@ -7,7 +7,7 @@ export const homeCollection: Collection = {
   format: 'json',
   ui: {
     allowedActions: { create: false, delete: false },
-    router: () => '/',
+    router: ({ document }) => document._sys.filename === 'home' ? '/' : undefined,
   },
   fields: [
     {
@@ -35,7 +35,7 @@ export const homeCollection: Collection = {
           name: 'hero',
           label: '首页开场',
           fields: [
-            { name: 'eyebrow', label: '专业和学校', type: 'string', required: true },
+            { name: 'eyebrow', label: '主要研究领域', type: 'string', required: true },
             { name: 'titleFirst', label: '英文名', type: 'string', required: true },
             { name: 'titleAccent', label: '姓氏', type: 'string', required: true },
             { name: 'titleLast', label: '中文姓名', type: 'string', required: true },
@@ -43,24 +43,33 @@ export const homeCollection: Collection = {
             { name: 'aside', label: '简介第二段', type: 'string', required: true, ui: { component: 'textarea' } },
             {
               name: 'facts',
-              label: '附加信息',
+              label: '研究方向和相关工作',
               type: 'object',
               list: true,
               fields: [
-                { name: 'label', label: '标签', type: 'string', required: true },
-                { name: 'value', label: '内容', type: 'string', required: true },
+                { name: 'label', label: '方向', type: 'string', required: true },
+                { name: 'value', label: '我做了什么', type: 'string', required: true, ui: { component: 'textarea' } },
+                {
+                  name: 'topic', label: '研究页对应段落', type: 'string',
+                  options: [
+                    { value: 'feedback', label: '强化学习与人类反馈' },
+                    { value: 'agents', label: '智能体推理与评估' },
+                    { value: 'perception', label: '三维感知与空间指代' },
+                    { value: 'retrieval', label: '检索增强生成' },
+                  ],
+                },
               ],
             },
           ],
         },
         {
           name: 'featuredProject',
-          label: '推荐项目',
+          label: '近况与项目链接',
           fields: [
             { name: 'eyebrow', label: '项目列表链接', type: 'string', required: true },
             { name: 'titleFirst', label: '标题前半', type: 'string', required: true },
             { name: 'titleLast', label: '标题后半', type: 'string', required: true },
-            { name: 'intro', label: '全人助手简介', type: 'string', required: true, ui: { component: 'textarea' } },
+            { name: 'intro', label: '近况', type: 'string', required: true, ui: { component: 'textarea' } },
           ],
         },
         {

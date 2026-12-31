@@ -1,30 +1,51 @@
 {
-  "seoTitle": "Jasper Jiarui Lou · 娄家瑞",
-  "seoDescription": "Jasper Jiarui Lou (娄家瑞), an undergraduate at CUHK-Shenzhen. I write about reinforcement learning, human–AI interaction and the games and tools I build on campus.",
+  "seoTitle": "Jiarui (Jasper) Lou · 娄家瑞",
+  "seoDescription": "Jiarui Lou (娄家瑞), an undergraduate researcher at CUHK-Shenzhen interested in machine learning, human–AI interaction, agent reasoning and evaluation.",
   "sections": [
     {
       "_template": "hero",
-      "eyebrow": "Computer Science, CUHK-Shenzhen",
-      "titleFirst": "Jasper Jiarui",
+      "eyebrow": "Machine learning and human–AI interaction",
+      "titleFirst": "Jiarui (Jasper)",
       "titleAccent": "Lou",
       "titleLast": "娄家瑞",
-      "lead": "I’m an undergraduate in computer science and engineering at The Chinese University of Hong Kong, Shenzhen. I’m interested in reinforcement learning and how people teach AI agents.",
-      "aside": "Say the robot dog in our campus game turns to avoid a box. I want to reward that turn, but by the time I press the key, the dog’s taken another step. Which move gets the credit?",
-      "facts": []
+      "lead": "I’m a computer science and engineering undergraduate at The Chinese University of Hong Kong, Shenzhen. I work with Prof. Benyou Wang as a research assistant.",
+      "aside": "I’m interested in how agents learn and reason, and how to evaluate them. Say an agent takes a wrong turn. I point it in the right direction and it gets there. If I change the map, how can I tell what it learned from me?",
+      "facts": [
+        {
+          "label": "Reinforcement learning and human feedback",
+          "value": "By the time I press a key to reward an agent for a turn, it may have taken several more steps. I implemented Watkins’ Q(λ) in C++ so the reward can still reach that earlier turn.",
+          "topic": "feedback"
+        },
+        {
+          "label": "Agent reasoning and evaluation",
+          "value": "I’ve tested agents that can read the map data and agents that can only see the screen and use a player’s controls. What happens when the path they pick turns out to be blocked?",
+          "topic": "agents"
+        },
+        {
+          "label": "3D perception and spatial grounding",
+          "value": "I tested Point Transformer V3 on two point clouds from our campus library. It identified 86.8% of the points labeled as chairs in one view and just 2.3% in the other.",
+          "topic": "perception"
+        },
+        {
+          "label": "Retrieval-augmented generation",
+          "value": "If I put off a course for a semester, what else has to move? I use a language model to explain degree requirements and code to check prerequisites. In May 2026, I tested 75 versions of course plans across 34 majors.",
+          "topic": "retrieval"
+        }
+      ]
     },
     {
       "_template": "featuredProject",
       "eyebrow": "All projects",
-      "titleFirst": "Selected",
-      "titleLast": "projects",
-      "intro": "I wanted to know what would happen if I put off one course for a semester. I built a planner that checks which other courses I’d have to move."
+      "titleFirst": "Recent",
+      "titleLast": "work",
+      "intro": "In December 2026, I used about 44 million LiDAR points to reconstruct all five floors of our campus library. I wrote Python scripts to schedule jobs with Slurm on the university cluster and check the results on my Mac."
     },
     {
       "_template": "latestNotes",
       "eyebrow": "RSS",
       "titleFirst": "Recent",
       "titleLast": "notes",
-      "intro": "I write these notes in Chinese.",
+      "intro": "I started this blog to keep track of how I built Holistic Assistant. A few posts in, I was asking myself whether it was still worth building.",
       "linkLabel": "All notes"
     }
   ]

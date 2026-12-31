@@ -1,4 +1,6 @@
 ---
+import { isChinese } from '@/lib/i18n';
+const zh = isChinese(Astro.url.pathname);
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -11,7 +13,7 @@ const { shots, loading } = Astro.props;
   <div class="project-shots">
     {shots.map(shot => (
       <figure>
-        <a href={shot.image} aria-label={`View full size — ${shot.alt}`}>
+        <a href={shot.image} aria-label={zh ? `查看原图，${shot.alt}` : `View full size — ${shot.alt}`}>
           <img src={shot.image} alt={shot.alt} width="1280" height="720" loading={loading} decoding="async" />
         </a>
         <figcaption>{shot.caption}</figcaption>

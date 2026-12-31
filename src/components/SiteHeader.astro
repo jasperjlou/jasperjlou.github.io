@@ -1,19 +1,26 @@
 ---
 import { NAV_ITEMS } from '@/data/site';
+import { basePath, isChinese, localizedPath } from '@/lib/i18n';
 
-const path = Astro.url.pathname;
+const url = Astro.url.pathname;
+const path = basePath(url);
+const zh = isChinese(url);
 const inSection = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href) ||
     (href === '/notes/' && /^\/(?:archives|tags|categories|\d{4})\//.test(path));
+const target = zh ? 'en' : 'zh-CN';
+const { bilingual } = Astro.props;
 ---
 
 <header class="site-header">
   <div class="shell header-inner">
-    <a class:list={['wordmark', { 'on-home': path === '/' }]} href="/" aria-label="Jasper Lou, home">Jasper Lou</a>
-    <nav aria-label="Main">
-      {NAV_ITEMS.map(({ label, href }) => (
-        <a href={href} aria-current={inSection(href) ? (path === href ? 'page' : 'location') : undefined}>{label}</a>
+    <a class:list={['wordmark', { 'on-home': path === '/' }]} href={localizedPath('/', zh)} aria-label={zh ? '娄家瑞，首页' : 'Jasper Lou, home'}>{zh ? '娄家瑞' : 'Jasper Lou'}</a>
+    <nav aria-label={zh ? '主导航' : 'Main'}>
+      {NAV_ITEMS.map(({ label, labelZh, href }) => (
+        <a href={localizedPath(href, zh)} aria-current={inSection(href) ? (path === href ? 'page' : 'location') : undefined}>{zh ? labelZh : label}</a>
       ))}
+      {bilingual && <a class="language" lang={target} hreflang={target}
+         href={localizedPath(path, !zh)}>{zh ? 'English' : '中文'}</a>}
     </nav>
   </div>
 </header>

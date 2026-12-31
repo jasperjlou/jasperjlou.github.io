@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { toTaxonomySlug } from '@/data/site';
+
+import { isChinese, locales, localizedPath, topicName } from '@/lib/i18n';
+
+export const getStaticPaths = locales;
+const zh = isChinese(Astro.url.pathname);
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const tags = [...new Set(posts.flatMap(post => post.data.tags))].sort();
+---
+
+<BaseLayout title={zh ? '文章' : 'Notes'} description={zh ? '我写的开发记录和随笔，按时间倒序排列。' : 'Development notes and personal essays by Jiarui Lou.'}>
+  <section class="shell index-page notes-page">
+    <header class="index-heading">
+      <h1>{zh ? '文章' : 'Notes'}</h1>
+      <nav class="inline-links" aria-label={zh ? '文章' : 'Notes'}>
+        <a href={localizedPath('/archives/', zh)}>{zh ? '归档' : 'Archive'}</a>
+        <a href={zh ? '/rss.xml' : '/en/rss.xml'}>RSS</a>
+      </nav>
+    </header>
+    {posts.map(post => <PostCard post={post} />)}
+    {tags.length > 0 && (
+      <nav class="tags" aria-label={zh ? '话题' : 'Topics'}>
+        {tags.map(tag => <a href={localizedPath(`/tags/${toTaxonomySlug(tag)}/`, zh)}>#{topicName(tag, zh)}</a>)}
+      </nav>
+    )}
+  </section>
+</BaseLayout>

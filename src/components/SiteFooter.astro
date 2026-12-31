@@ -1,12 +1,15 @@
 ---
 import { SITE } from '@/data/site';
+import { isChinese } from '@/lib/i18n';
+const zh = isChinese(Astro.url.pathname);
+const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Shanghai' }).format(new Date());
 ---
 
 <footer class="site-footer shell">
-  <small>© {new Date().getFullYear()} {SITE.author}</small>
-  <nav aria-label="Contact and feeds">
-    <a href={`mailto:${SITE.email}`}>Email</a>
+  <small>© {year} {zh ? '娄家瑞' : SITE.author}</small>
+  <nav aria-label={zh ? '联系方式与订阅' : 'Contact and feeds'}>
+    <a href={`mailto:${SITE.email}`}>{zh ? '邮箱' : 'Email'}</a>
     <a href={SITE.github}>GitHub</a>
-    <a href="/rss.xml">RSS</a>
+    <a href={zh ? '/rss.xml' : '/en/rss.xml'}>RSS</a>
   </nav>
 </footer>

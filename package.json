@@ -29,8 +29,8 @@
     "@astrojs/check": "^0.9.10",
     "@tinacms/cli": "4.0.7",
     "braces": "file:vendor/braces",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sprintf-js": "file:vendor/sprintf-js",
     "tinacms": "3.15.4",
     "typescript": "^6.0.3"

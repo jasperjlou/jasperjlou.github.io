@@ -65,9 +65,21 @@ jobs:
           npm run check 2>&1 | tee evidence/check.log
       - name: Verify required public artifacts
         run: |
-          for p in index.html projects/cuhksz-microworld/index.html projects/holistic-assistant/index.html projects/market-watchdog/index.html projects/ai-sync/index.html 2026/02/26/holistic-assistant-setback/index.html admin/index.html CNAME rss.xml sitemap-index.xml robots.txt; do test -f "dist/client/$p"; done
+          check_output() {
+            test -s "dist/client/$1" || { echo "Missing $1"; exit 1; }
+          }
+          for page in index about/index research/index notes/index projects/index \
+                      projects/{shutterbound,cuhksz-microworld,holistic-assistant,market-watchdog,ai-sync}/index; do
+            check_output "$page.html"
+            check_output "zh/$page.html"
+          done
+          for asset in {,en/}2026/02/26/holistic-assistant-setback/index.html \
+                       admin/index.html CNAME rss.xml en/rss.xml sitemap-index.xml robots.txt; do
+            check_output "$asset"
+          done
           grep -q 'jasperjlou.me' dist/client/CNAME
           grep -q '<html lang="en">' dist/client/index.html
+          grep -q '<html lang="zh-CN">' dist/client/zh/index.html
           grep -q '<link rel="canonical" href="https://jasperjlou.me/' dist/client/index.html
       - name: Install isolated browser test tooling
         run: |
@@ -77,8 +89,8 @@ jobs:
         run: node scripts/test-tina-migration.mjs
       - name: Ensure test content was restored
         if: always()
-        run: git diff --exit-code -- src/content/home/home.json
-      - uses: actions/upload-artifact@v4
+        run: git diff --exit-code -- src/content/home/
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tina-editor-evidence
@@ -110,7 +122,7 @@ jobs:
           echo "$status" > evidence/npm-audit-full.exit
           node -e "const a=require('./evidence/npm-audit-full.json'); if(!a.metadata)throw Error('Audit unavailable'); console.log(JSON.stringify(a.metadata.vulnerabilities,null,2));"
           exit "$status"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tina-full-dependency-audit

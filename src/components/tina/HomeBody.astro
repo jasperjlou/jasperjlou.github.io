@@ -11,7 +11,7 @@ interface Props { data?: CmsHome | null; previewFactsSlot?: string; }
 const { data, previewFactsSlot } = Astro.props;
 const sections = data?.sections ?? [];
 const projects = (await getCollection('projects'))
-  .filter(project => ['holistic-assistant', 'cuhksz-microworld'].includes(project.id))
+  .filter(project => ['shutterbound', 'holistic-assistant', 'cuhksz-microworld'].includes(project.id))
   .sort((a, b) => a.data.order - b.data.order);
 const latest = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 4);

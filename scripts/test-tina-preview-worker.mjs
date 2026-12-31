@@ -27,6 +27,7 @@ test('primes the published Tina form and renders draft changes from the Pages ar
   assert.match(initial, /data-tina-primary/);
   assert.match(initial, /class="display-title"/);
   assert.match(initial, /class="featured-project"/);
+  assert.ok(initial.includes('href="/projects/shutterbound/"'));
   assert.match(initial, /class="latest-notes"/);
   assert.doesNotMatch(initial, /__TINA_/);
 

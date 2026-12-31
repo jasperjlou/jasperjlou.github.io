@@ -27,7 +27,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     englishTitle: z.string(),
-    category: z.enum(['agent-world', 'holistic-assistant', 'ai-tools']).default('holistic-assistant'),
+    category: z.enum(['games', 'agent-world', 'holistic-assistant', 'ai-tools']).default('holistic-assistant'),
     repositoryVisibility: z.enum(['public', 'private']).default('private'),
     visual: z.enum(['campus', 'pipeline']).default('campus'),
     technicalTitle: z.string().default('Implementation'),
@@ -40,11 +40,16 @@ const projects = defineCollection({
     description: z.string(),
     summary: z.string(),
     liveUrl: z.preprocess((value) => value === '' ? undefined : value, z.url().optional()),
-    githubUrl: z.url(),
+    githubUrl: z.preprocess((value) => value === '' ? undefined : value, z.url().optional()),
     launched: z.string(),
     lastVerified: z.coerce.date(),
     heroImage: z.string().optional(),
     heroAlt: z.string().optional(),
+    screenshots: z.array(z.object({
+      image: z.string(),
+      alt: z.string(),
+      caption: z.string(),
+    })).default([]),
     metrics: z.array(z.object({
       value: z.string(),
       label: z.string(),
@@ -57,6 +62,9 @@ const projects = defineCollection({
     })),
     principles: z.array(z.string()),
     stack: z.array(z.string()),
+  }).refine(project => project.repositoryVisibility !== 'public' || !!project.githubUrl, {
+    message: 'A public repository needs a GitHub URL.',
+    path: ['githubUrl'],
   }),
 });
 

@@ -183,7 +183,16 @@ a:active { text-decoration-thickness: 2px; }
 .project-header .project-links { display: block; margin: .4rem 0 0; font-size: .98rem; }
 .project-visual { flex: none; width: 7.25rem; }
 .project-visual img { border-radius: .2rem; }
-.project-copy + .meta, .definitions + .meta { margin-top: 1em; }
+.project-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem 1rem;
+  margin-block: 1.5rem;
+}
+.project-shots a { display: block; cursor: zoom-in; }
+.project-shots img { width: 100%; border-radius: .2rem; }
+.project-shots figcaption { margin-top: .4rem; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.project-copy + .meta, .project-shots + .meta, .definitions + .meta { margin-top: 1em; }
 .project section { margin-top: 2.1rem; border-top: 1px solid var(--line); }
 .project h2 { margin-top: 1.55rem; }
 summary { cursor: pointer; color: var(--link); font-weight: 500; }

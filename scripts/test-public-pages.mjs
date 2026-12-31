@@ -11,6 +11,8 @@ export async function checkPublicPages(browser, base) {
     .filter(name => !name.startsWith('admin/') && /(^|\/)index\.html$/.test(name))
     .map(name => '/' + name.slice(0, -'index.html'.length));
   assert.ok(routes.includes('/') && routes.includes('/notes/'));
+  const game = '/projects/shutterbound/';
+  assert.ok(routes.includes(game));
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 680 } });
   const errors = [];
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
@@ -45,6 +47,27 @@ export async function checkPublicPages(browser, base) {
       assert.equal(data.overflow, 0, route);
       assert.equal(data.canonical, 'https://jasperjlou.me' + encodeURI(route), route);
       assert.equal(data.schema.url, data.canonical);
+      if (['/', '/about/', '/projects/'].includes(route)) {
+        const section = route === '/projects/' ? '#games' : 'main';
+        assert.equal(await page.locator(`${section} a[href="${game}"]`).count(), 1, route);
+      }
+      if (route === game) {
+        const shots = page.locator('.project-shots img');
+        assert.ok(await shots.count() > 0, 'Missing gameplay screenshots');
+        for (const shot of await shots.all()) {
+          const src = await shot.getAttribute('src');
+          assert.equal(new URL(src, base).origin, base, 'Screenshot must be hosted by the blog');
+          assert.ok((await shot.getAttribute('alt'))?.trim(), src);
+          assert.equal(await shot.locator('..').getAttribute('href'), src);
+          await shot.scrollIntoViewIfNeeded();
+          await shot.evaluate(image => image.decode());
+        }
+        const source = fs.readFileSync('src/content/projects/shutterbound.md', 'utf8');
+        if (/^repositoryVisibility:\s*private\s*$/m.test(source)) {
+          assert.doesNotMatch(source, /^githubUrl:\s*\S/m);
+          assert.equal(await page.locator('main a[href*="github.com"]').count(), 0);
+        }
+      }
       if (/^\/\d{4}\//.test(route)) {
         assert.equal(data.schema['@type'], 'Article');
         assert.equal(data.schema.datePublished, data.date);

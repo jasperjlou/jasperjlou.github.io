@@ -47,6 +47,7 @@ flowchart LR
 
 The current portfolio covers:
 
+- **Shutterbound (港中深 GTA)** — my contributions to a campus photography game, including the library interiors, camera interactions and Mac controls.
 - **CUHKSZ MicroWorld** — a Godot-based 3D campus Agent environment for semantic navigation, time-aware tasks, transport decisions, replanning, trajectory logging, and reproducible evaluation;
 - **Holistic Assistant** — a curriculum-aware academic planning system built around official university documents, structured course data, editable roadmaps, and bounded AI assistance;
 - **Market Watchdog** — a read-only market-intelligence and evidence-fusion system with deterministic safety gates and optional AI review;

@@ -9,7 +9,7 @@ export const projectCollection: Collection = {
   fields: [
     { name: 'title', label: 'Project title', type: 'string', isTitle: true, required: true },
     { name: 'englishTitle', label: 'Subtitle / English title', type: 'string', required: true },
-    { name: 'category', label: 'Category', type: 'string', options: [{ value: 'agent-world', label: 'Agent environments' }, { value: 'holistic-assistant', label: 'Academic planning' }, { value: 'ai-tools', label: 'Software tools' }], required: true },
+    { name: 'category', label: 'Category', type: 'string', options: [{ value: 'games', label: 'Games' }, { value: 'agent-world', label: 'Agent environments' }, { value: 'holistic-assistant', label: 'Academic planning' }, { value: 'ai-tools', label: 'Software tools' }], required: true },
     { name: 'repositoryVisibility', label: 'Repository visibility', type: 'string', options: ['public', 'private'], required: true },
     { name: 'visual', label: 'Project visual', type: 'string', options: [{ value: 'campus', label: 'Campus / product image' }, { value: 'pipeline', label: 'Technical pipeline' }], required: true },
     { name: 'technicalTitle', label: 'Implementation heading (optional)', type: 'string' },
@@ -19,11 +19,16 @@ export const projectCollection: Collection = {
     { name: 'description', label: 'Short description', type: 'string', required: true, ui: { component: 'textarea' } },
     { name: 'summary', label: 'Project-list summary', type: 'string', required: true, ui: { component: 'textarea' } },
     { name: 'liveUrl', label: 'Live URL (optional)', type: 'string' },
-    { name: 'githubUrl', label: 'GitHub URL', type: 'string', required: true },
+    { name: 'githubUrl', label: 'Public GitHub URL', type: 'string', description: 'Leave this blank for a private repository. The blog source is public.' },
     { name: 'launched', label: 'Started / timeline', type: 'string', required: true },
     { name: 'lastVerified', label: 'Last source/documentation audit', type: 'datetime', required: true },
     { name: 'heroImage', label: 'Hero image (optional for pipeline projects)', type: 'image' },
     { name: 'heroAlt', label: 'Hero image alt text', type: 'string' },
+    { name: 'screenshots', label: 'Screenshots', type: 'object', list: true, fields: [
+      { name: 'image', label: 'Image', type: 'image', required: true },
+      { name: 'alt', label: 'Alt text', type: 'string', required: true },
+      { name: 'caption', label: 'Caption', type: 'string', required: true },
+    ] },
     { name: 'pipeline', label: 'Technical pipeline', type: 'object', list: true, fields: [
       { name: 'title', label: 'Step', type: 'string', required: true },
       { name: 'detail', label: 'Detail', type: 'string', required: true },

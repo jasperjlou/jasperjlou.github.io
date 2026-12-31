@@ -1,6 +1,6 @@
 {
   "seoTitle": "Jasper Jiarui Lou · 娄家瑞",
-  "seoDescription": "Jasper Jiarui Lou, computer science undergraduate at CUHK-Shenzhen. Projects and notes on machine learning, campus navigation and academic planning.",
+  "seoDescription": "Jasper Jiarui Lou, computer science undergraduate at CUHK-Shenzhen. Projects and notes on machine learning, games, campus navigation and academic planning.",
   "sections": [
     {
       "_template": "hero",
@@ -8,8 +8,8 @@
       "titleFirst": "Jasper Jiarui",
       "titleAccent": "Lou",
       "titleLast": "娄家瑞",
-      "lead": "I’m a computer science undergraduate at The Chinese University of Hong Kong, Shenzhen. My interests are machine learning, optimization and probability.",
-      "aside": "I started this blog in October 2025 while building Holistic Assistant. More recently, I’ve been working on a 3D version of our campus to study how agents navigate.",
+      "lead": "I study computer science at The Chinese University of Hong Kong, Shenzhen. I’m interested in machine learning, optimization and probability.",
+      "aside": "I started this blog in October 2025 to write about a course planner I was building. By February I was wondering if an AI agent could replace it. I wrote about that, too.",
       "facts": []
     },
     {
@@ -17,14 +17,14 @@
       "eyebrow": "All projects",
       "titleFirst": "Selected",
       "titleLast": "projects",
-      "intro": "A course planner for CUHK-Shenzhen students. It checks prerequisites and graduation requirements as you move courses between semesters."
+      "intro": "I built this planner to answer a question I kept running into when choosing courses. If I put one class off for a semester, what else will I have to move?"
     },
     {
       "_template": "latestNotes",
       "eyebrow": "RSS",
       "titleFirst": "Recent",
       "titleLast": "notes",
-      "intro": "Notes on building Holistic Assistant, in Chinese.",
+      "intro": "I write these notes in Chinese.",
       "linkLabel": "All notes"
     }
   ]

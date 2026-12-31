@@ -25,7 +25,7 @@ wsl bash -lc "source /home/lrjerry/.nvm/nvm.sh && cd /mnt/a/my-tech-blog && npm 
 进入“首页”，左边会显示真实页面。点击标题、介绍或区块文字，右侧会自动定位到对应字段。
 
 - “首页开场”编辑中英文姓名、专业和学校、两段简介。附加信息可以留空。
-- “推荐项目”编辑区块标题、项目列表链接文字和全人助手的首页简介。MicroWorld 的首页简介来自对应项目的 Short description。
+- “推荐项目”编辑区块标题、项目列表链接文字和全人助手的首页简介。Shutterbound 和 MicroWorld 的首页简介来自对应项目的 Short description。
 - “最近文章”自动显示最近四篇已发布的文章。标题、区块说明、文章列表和 RSS 的链接文字都可编辑。
 - “首页区块”可以拖动排序。保留一个“首页开场”，网页标题使用这里填写的姓名。
 
@@ -35,9 +35,10 @@ wsl bash -lc "source /home/lrjerry/.nvm/nvm.sh && cd /mnt/a/my-tech-blog && npm 
 
 打开 **Projects**，选择项目。项目文件位于 `src/content/projects/`，全人助手对应 `holistic-assistant.md`。
 
-- Category 决定项目列表的分组，Project order 决定组内顺序。首页精选使用 `src/components/tina/HomeBody.astro` 中的两个项目标识。
+- Category 决定项目列表的分组，Project order 决定组内顺序。首页精选使用 `src/components/tina/HomeBody.astro` 中的项目标识。
 - Project-list summary 是列表摘要，Short description 用于网页元数据。Implementation heading 留空时使用默认标题。
-- Repository visibility 设为 public 时才展示源代码链接。没有公开演示的项目可留空 Live URL。
+- 博客仓库本身公开。私有项目选择 private，留空 Public GitHub URL。将来公开仓库时再填链接并改成 public。没有公开演示时留空 Live URL。
+- 《港中深校园纪事》在 Games 分组，编辑 `shutterbound.md`。Screenshots 中只放已获准公开的实机图，依次填写图片、替代文字和图注。首图也会用作网页分享图。
 - Technical pipeline 显示在可展开的 How it works 中，Engineering notes 记录技术选择。只有访客能访问的链接才放入参考资料。
 - 更新项目数字时写明核验日期和统计口径，保留历史测试的时间与版本。未核实的数据可以留空。
 

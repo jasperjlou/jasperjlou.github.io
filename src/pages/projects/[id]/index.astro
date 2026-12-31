@@ -22,7 +22,7 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft && data.pr
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout title={data.title} description={data.description} image={data.screenshots[0]?.image}>
   <article class="shell reading project">
     <a class="back" href={`/projects/#${group.id}`}>← {group.title}</a>
     <header class="project-header">
@@ -35,6 +35,18 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft && data.pr
       {data.visual === 'campus' && data.heroImage && <ProjectVisual image={data.heroImage} alt={data.heroAlt ?? data.title} />}
     </header>
     <div class="project-copy"><Content /></div>
+    {data.screenshots.length > 0 && (
+      <div class="project-shots">
+        {data.screenshots.map((shot, i) => (
+          <figure>
+            <a href={shot.image} aria-label={`View full size — ${shot.alt}`}>
+              <img src={shot.image} alt={shot.alt} width="1280" height="720" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            </a>
+            <figcaption>{shot.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
     <p class="meta">Last reviewed <time datetime={formatDate(data.lastVerified)}>{formatDate(data.lastVerified)}</time></p>
 
     {posts.length > 0 && (

@@ -7,7 +7,7 @@ visual: pipeline
 order: 1
 status: Public source · V1.0 Phase E · Active
 statusDetail: 当前版本已经包含神仙湖空间切片、连续连接段、第一岔路、世界时间、校园活动、接驳车原型、结构化 Agent 接口、轨迹日志与独立任务验证。支路与部分空间关系仍包含推断或占位，不声称是测绘级数字孪生。
-description: A 3D model of our campus for testing how agents choose routes, catch shuttle buses and recover from wrong turns. Each trip leaves a trace you can replay.
+description: I use a 3D model of our campus to study how agents decide whether to walk or wait for a shuttle. I can replay each trip to see where an agent went wrong.
 summary: "At a fork near the lake on campus, should an agent keep walking or wait for a shuttle? I built this environment to compare its choices as the time left to reach class changes."
 githubUrl: https://github.com/jasperjlou/CUHKSZ-MicroWorld
 launched: "2026 · ongoing"

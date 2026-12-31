@@ -4,10 +4,11 @@ import type { CollectionEntry } from 'astro:content';
 interface Props { project: CollectionEntry<'projects'>; }
 const { project } = Astro.props;
 const { liveUrl, githubUrl, repositoryVisibility } = project.data;
+const publicRepo = repositoryVisibility === 'public' && githubUrl;
 ---
-{(liveUrl || repositoryVisibility === 'public') && (
+{(liveUrl || publicRepo) && (
   <span class="project-links">
     {liveUrl && <a href={liveUrl}>Website</a>}
-    {repositoryVisibility === 'public' && <a href={githubUrl}>GitHub</a>}
+    {publicRepo && <a href={publicRepo}>GitHub</a>}
   </span>
 )}

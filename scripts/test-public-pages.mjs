@@ -53,7 +53,12 @@ export async function checkPublicPages(browser, base) {
       }
       if (route === game) {
         const shots = page.locator('.project-shots img');
-        assert.ok(await shots.count() > 0, 'Missing gameplay screenshots');
+        const count = await shots.count();
+        assert.ok(count > 0, 'Missing gameplay screenshots');
+        assert.equal(await page.locator('.project-copy + .project-shots img').count(), Math.min(2, count));
+        assert.equal(await page.locator('section .project-shots img').count(), Math.max(0, count - 2));
+        assert.equal(await page.locator('.project-shots figcaption').count(), count);
+        assert.equal(await page.locator('.project dl:empty').count(), 0);
         for (const shot of await shots.all()) {
           const src = await shot.getAttribute('src');
           assert.equal(new URL(src, base).origin, base, 'Screenshot must be hosted by the blog');

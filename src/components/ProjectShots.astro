@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  shots: CollectionEntry<'projects'>['data']['screenshots'];
+  loading: 'eager' | 'lazy';
+}
+const { shots, loading } = Astro.props;
+---
+{shots.length > 0 && (
+  <div class="project-shots">
+    {shots.map(shot => (
+      <figure>
+        <a href={shot.image} aria-label={`View full size — ${shot.alt}`}>
+          <img src={shot.image} alt={shot.alt} width="1280" height="720" loading={loading} decoding="async" />
+        </a>
+        <figcaption>{shot.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+)}

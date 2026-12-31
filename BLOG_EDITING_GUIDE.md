@@ -38,7 +38,7 @@ wsl bash -lc "source /home/lrjerry/.nvm/nvm.sh && cd /mnt/a/my-tech-blog && npm 
 - Category 决定项目列表的分组，Project order 决定组内顺序。首页精选使用 `src/components/tina/HomeBody.astro` 中的项目标识。
 - Project-list summary 是列表摘要，Short description 用于网页元数据。Implementation heading 留空时使用默认标题。
 - 博客仓库本身公开。私有项目选择 private，留空 Public GitHub URL。将来公开仓库时再填链接并改成 public。没有公开演示时留空 Live URL。
-- 《港中深校园纪事》在 Games 分组，编辑 `shutterbound.md`。Screenshots 中只放已获准公开的实机图，依次填写图片、替代文字和图注。首图也会用作网页分享图。
+- 《港中深校园纪事》在 Games 分组，编辑 `shutterbound.md`。Screenshots 中只放已获准公开的实机图，依次填写图片、替代文字和图注。前两张跟在正文后面，首图兼作分享图。配图项目会将 Features 各项排成独立小节，最后显示 Status detail 和其余图片。段落之间空一行即可。
 - Technical pipeline 显示在可展开的 How it works 中，Engineering notes 记录技术选择。只有访客能访问的链接才放入参考资料。
 - 更新项目数字时写明核验日期和统计口径，保留历史测试的时间与版本。未核实的数据可以留空。
 

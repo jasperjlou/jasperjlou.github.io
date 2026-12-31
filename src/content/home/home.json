@@ -1,6 +1,6 @@
 {
   "seoTitle": "Jasper Jiarui Lou · 娄家瑞",
-  "seoDescription": "Jasper Jiarui Lou, computer science undergraduate at CUHK-Shenzhen. Projects and notes on machine learning, games, campus navigation and academic planning.",
+  "seoDescription": "Jasper Jiarui Lou (娄家瑞), an undergraduate at CUHK-Shenzhen. I write about reinforcement learning, human–AI interaction and the games and tools I build on campus.",
   "sections": [
     {
       "_template": "hero",
@@ -8,8 +8,8 @@
       "titleFirst": "Jasper Jiarui",
       "titleAccent": "Lou",
       "titleLast": "娄家瑞",
-      "lead": "I study computer science at The Chinese University of Hong Kong, Shenzhen. I’m interested in machine learning, optimization and probability.",
-      "aside": "I started this blog in October 2025 to write about a course planner I was building. By February I was wondering if an AI agent could replace it. I wrote about that, too.",
+      "lead": "I’m an undergraduate in computer science and engineering at The Chinese University of Hong Kong, Shenzhen. I’m interested in reinforcement learning and how people teach AI agents.",
+      "aside": "Say the robot dog in our campus game turns to avoid a box. I want to reward that turn, but by the time I press the key, the dog’s taken another step. Which move gets the credit?",
       "facts": []
     },
     {
@@ -17,7 +17,7 @@
       "eyebrow": "All projects",
       "titleFirst": "Selected",
       "titleLast": "projects",
-      "intro": "I built this planner to answer a question I kept running into when choosing courses. If I put one class off for a semester, what else will I have to move?"
+      "intro": "I wanted to know what would happen if I put off one course for a semester. I built a planner that checks which other courses I’d have to move."
     },
     {
       "_template": "latestNotes",

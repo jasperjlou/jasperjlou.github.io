@@ -192,7 +192,8 @@ a:active { text-decoration-thickness: 2px; }
 .project-shots a { display: block; cursor: zoom-in; }
 .project-shots img { width: 100%; border-radius: .2rem; }
 .project-shots figcaption { margin-top: .4rem; color: var(--muted); font-size: .875rem; line-height: 1.45; }
-.project-copy + .meta, .project-shots + .meta, .definitions + .meta { margin-top: 1em; }
+.project-footer { margin-top: 1.6rem; }
+.project-footer .meta + .meta { margin-top: .1rem; }
 .project section { margin-top: 2.1rem; border-top: 1px solid var(--line); }
 .project h2 { margin-top: 1.55rem; }
 summary { cursor: pointer; color: var(--link); font-weight: 500; }
